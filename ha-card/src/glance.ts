@@ -182,7 +182,7 @@ export class Fp2GlanceCard extends LitElement {
     return html`<ha-card lang=${resolveLanguage(this.config, this.ha)}
       ><header>
         <h2>${this.config.title || this.t("FP2 radar")}</h2>
-        <a href="/fp2-local/control" aria-label=${this.t("Open radar settings")}
+        <a href=${this.config.editor_path || "/fp2-local/control"} aria-label=${this.t("Open radar settings")}
           >${this.t("Configure ↗")}</a
         >
       </header>
