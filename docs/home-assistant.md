@@ -21,6 +21,11 @@ sidebar if desired. Both cards store/load configuration observations through
 HA's supported Lovelace WebSocket API. Administrators can refresh/save; the compact
 card only reads. The dashboard must exist before the first cache save.
 
+For a second unit built with `NAME=fp2-2`, add another card with `node: fp2-2`,
+`entity_prefix: fp2_2` and `service_prefix: fp2_2`; each node keeps its own cache entry.
+Point the second glance card's **Configure** link at its own editor with
+`editor_path` (default `/fp2-local/control`), e.g. `editor_path: /fp2-local/control-2`.
+
 ```yaml
 # Full editor, preferably in its own panel dashboard:
 type: custom:fp2-local-card

@@ -76,7 +76,14 @@ Then build:
 make firmware
 ```
 
-The first build downloads the compiler, so give it time. Use this build, not
+Installing more than one FP2 on the same Home Assistant? Give each its own
+name, or they collide on `fp2.local` and in Home Assistant:
+
+```sh
+make firmware NAME=fp2-2 FRIENDLY_NAME="FP2 2"
+```
+
+Use that name wherever this guide says `fp2`. The first build downloads the compiler, so give it time. Use this build, not
 the GitHub Actions image, which has test-only credentials.
 
 ## 5. Install the radar helper
@@ -147,25 +154,27 @@ make firmware
 uv run --python 3.13 --with esphome==2026.8.2 esphome upload firmware/fp2-normal.yaml --device fp2.local
 ```
 
+For another unit, build with its `NAME` and add `-s name fp2-2` before `upload`, with
+`--device fp2-2.local`.
+
 This updates the ESP32. You don’t need to repeat the radar installation.
 
 ## Several FP2 units
 
 Each unit needs its own device name, its own backup and its own app file. Repeat
-the steps above for every unit with these changes:
+the steps above for every unit with these changes (`ROOM` is your name for it):
 
-1. Copy `firmware/fp2-unit-example.yaml` to `firmware/fp2-ROOM.yaml` and change
-   the two names.
-2. Build it with `python3 tools/build_firmware.py fp2-ROOM.yaml`. This writes
-   `artifacts/fp2-ROOM-esp32.bin`; the default build is unchanged.
-3. Keep each unit's backup separate, and plan from that unit's own backup:
+1. Build it with `make firmware NAME=fp2-ROOM FRIENDLY_NAME="FP2 ROOM"`. Every build
+   writes `artifacts/fp2-esp32.bin`, so plan each unit right after its own build.
+2. Keep each unit's backup separate, and plan from that unit's own backup:
 
 ```sh
-python3 tools/install_plan.py .tools/ROOM/stock.bin --app artifacts/fp2-ROOM-esp32.bin --output .tools/ROOM/install
+python3 tools/install_plan.py .tools/ROOM/stock.bin --app artifacts/fp2-esp32.bin --output .tools/ROOM/install
 ```
 
 The radar tool refuses to overwrite an existing `--output` file, so give each
 unit's radar receipts their own names, such as `.tools/ROOM-radar-install.json`.
 
-Use `--device fp2-ROOM.local` for Wi-Fi updates, and set the card's `node`,
-`entity_prefix` and `service_prefix` to `fp2_ROOM`.
+Use `--device fp2-ROOM.local` for Wi-Fi updates. In the cards set `node: fp2-ROOM`,
+`entity_prefix: fp2_ROOM` and `service_prefix: fp2_ROOM`; see
+[Home Assistant](home-assistant.md) for a second editor view and `editor_path`.

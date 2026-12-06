@@ -8,6 +8,8 @@ export interface CardConfig {
   service_prefix?: string;
   node?: string;
   cache_dashboard?: string;
+  /** Glance card: where "Configure" links; default /fp2-local/control. */
+  editor_path?: string;
   read_only?: boolean;
 }
 export interface HaEntity {
