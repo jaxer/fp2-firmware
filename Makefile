@@ -1,4 +1,6 @@
 PYTHON ?= python3
+NAME ?= fp2
+FRIENDLY_NAME ?= FP2
 .PHONY: fast area gate firmware cards radar ui
 fast:
 	mkdir -p .tools
@@ -13,7 +15,7 @@ ui:
 gate: area ui
 	uv run --python 3.13 --with esphome==2026.8.2 python tools/build_firmware.py
 firmware:
-	uv run --python 3.13 --with esphome==2026.8.2 python tools/build_firmware.py
+	uv run --python 3.13 --with esphome==2026.8.2 python tools/build_firmware.py --name "$(NAME)" --friendly-name "$(FRIENDLY_NAME)"
 cards:
 	npm ci --prefix ha-card
 	npm --prefix ha-card run build

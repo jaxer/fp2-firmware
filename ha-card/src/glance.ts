@@ -127,7 +127,7 @@ export class Fp2GlanceCard extends LitElement {
     return { columns: 12, rows: 8, min_columns: 6 };
   }
   private configureHref() {
-    const path = this.config.configure_path;
+    const path = this.config.editor_path;
     // Same-origin paths only, so a card config can never inject another scheme or host.
     return typeof path === "string" && /^\/(?!\/)[\w\-./?=&#]*$/.test(path) ? path : "/fp2-local/control";
   }
