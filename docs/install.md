@@ -76,7 +76,14 @@ Then build:
 make firmware
 ```
 
-The first build downloads the compiler, so give it time. Use this build, not
+Installing more than one FP2 on the same Home Assistant? Give each its own
+name, or they collide on `fp2.local` and in Home Assistant:
+
+```sh
+make firmware NAME=fp2-2 FRIENDLY_NAME="FP2 2"
+```
+
+Use that name wherever this guide says `fp2`. The first build downloads the compiler, so give it time. Use this build, not
 the GitHub Actions image, which has test-only credentials.
 
 ## 5. Install the radar helper
@@ -142,5 +149,8 @@ Keep the same `secrets.yaml`. From this repository’s folder, run:
 make firmware
 uv run --python 3.13 --with esphome==2026.8.2 esphome upload firmware/fp2-normal.yaml --device fp2.local
 ```
+
+For another unit, build with its `NAME` and add `-s name fp2-2` before `upload`, with
+`--device fp2-2.local`.
 
 This updates the ESP32. You don’t need to repeat the radar installation.

@@ -130,7 +130,23 @@ def guarded_compile(args, config):
 if __name__ == "__main__":
     if const.__version__ != VERSION:
         raise SystemExit("Requires ESPHome==" + VERSION)
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--name", default="fp2", help="ESPHome node name / hostname")
+    parser.add_argument("--friendly-name", default="FP2", help="name shown in Home Assistant")
+    options = parser.parse_args()
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?", options.name):
+        raise SystemExit("--name must be a lowercase hostname, e.g. fp2-2")
     cli.compile_program = guarded_compile
     raise SystemExit(
-        cli.run_esphome(["esphome", "compile", str(ROOT / "firmware/fp2-normal.yaml")])
+        cli.run_esphome(
+            [
+                "esphome",
+                "-s", "name", options.name,
+                "-s", "friendly_name", options.friendly_name,
+                "compile",
+                str(ROOT / "firmware/fp2-normal.yaml"),
+            ]
+        )
     )

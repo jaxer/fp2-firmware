@@ -1,6 +1,11 @@
-esphome:
+# One build per unit: override with `make firmware NAME=fp2-2 FRIENDLY_NAME="FP2 2"`.
+substitutions:
   name: fp2
   friendly_name: FP2
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
   build_path: build/fp2-base
   compile_process_limit: 4
 
