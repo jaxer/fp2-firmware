@@ -31,4 +31,9 @@ struct TargetSnapshot {
 // bound. No invented target capacity or eligibility/posture filter. Empty is
 // valid; malformed input leaves output unchanged. No clock, I/O or freshness.
 bool decode_targets(const Frame &frame, TargetSnapshot &output);
+// Posture of the normal-status tracks the radar itself places in this native
+// zone (record byte 13): STANDING if any stands, else SITTING if any sits, else
+// NONE. Where zones overlap the radar names only the lowest zone ID, so only
+// that zone has a posture there.
+Posture posture_in_zone(const TargetSnapshot &snapshot, uint8_t zone);
 }  // namespace fp2_wire

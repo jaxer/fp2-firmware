@@ -35,6 +35,22 @@ void boundary_tests(Frame original) {
     assert(std::string(posture_name(2))=="standing");
     assert(std::string(posture_name(255))=="none");
     assert(posture_name(0)==nullptr&&posture_name(3)==nullptr);
+    // One track sitting in zone 7: the zone sits, its neighbours have no posture.
+    assert(posture_in_zone(s,7)==Posture::SITTING&&posture_in_zone(s,6)==Posture::NONE);
+    // It stands up; a track with abnormal status is not classified.
+    q[18]=2; assert(decode_targets(named,s)); assert(posture_in_zone(s,7)==Posture::STANDING);
+    q[17]=1; assert(decode_targets(named,s)); assert(posture_in_zone(s,7)==Posture::NONE);
+    // Outside every zone, and with nobody tracked, no zone has a posture.
+    q[17]=0;q[19]=0; assert(decode_targets(named,s));
+    for (unsigned z=0;z<=31;++z) assert(posture_in_zone(s,uint8_t(z))==Posture::NONE);
+    assert(posture_in_zone(TargetSnapshot{},7)==Posture::NONE);
+    // Two people in zone 7, one sitting and one standing: standing wins, in either order.
+    for (unsigned first:{1u,2u}) {
+      Frame two=named; auto &w=two.payload; w.resize(34);w[4]=29;w[5]=2;
+      for (int i=0;i<14;++i) w[20+i]=w[6+i];
+      w[19]=7;w[33]=7;w[18]=uint8_t(first);w[32]=uint8_t(3-first);
+      assert(decode_targets(two,s)); assert(posture_in_zone(s,7)==Posture::STANDING);
+    }
   }
   point(0,100,0); assert(m.ingest(f,20));assert(!m.zone(30).known);
   point(100,100,255); assert(m.ingest(f,30));assert(!m.zone(30).known);

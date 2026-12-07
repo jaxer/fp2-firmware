@@ -21,6 +21,17 @@ const char *posture_name(uint8_t code) {
   return nullptr;
 }
 
+Posture posture_in_zone(const TargetSnapshot &snapshot, uint8_t zone) {
+  Posture result = Posture::NONE;
+  if (zone < 1 || zone > 30) return result;
+  for (const auto &target : snapshot.targets) {
+    if (target.status != 0 || target.zone != zone) continue;
+    if (target.posture == static_cast<uint8_t>(Posture::STANDING)) return Posture::STANDING;
+    if (target.posture == static_cast<uint8_t>(Posture::SITTING)) result = Posture::SITTING;
+  }
+  return result;
+}
+
 bool decode_targets(const Frame &frame, TargetSnapshot &output) {
   const auto &p = frame.payload;
   if (frame.operation != 5 || p.size() < 6 || p.size() > 2048 ||

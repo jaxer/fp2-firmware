@@ -89,6 +89,11 @@ class FP2Component : public Component, protected uart::UARTDevice
   void add_native_zone(uint8_t id, binary_sensor::BinarySensor *value) {
     if (id >= 1 && id <= 30) this->native_zone_sensors_[id - 1] = value;
   }
+  // "empty", "standing", "sitting", or "unknown" while the zone is occupied
+  // without a fresh classified track inside it; needs enable_posture_reports.
+  void add_native_zone_posture(uint8_t id, text_sensor::TextSensor *value) {
+    if (id >= 1 && id <= 30) this->native_zone_posture_sensors_[id - 1] = value;
+  }
   void set_configuration_status(text_sensor::TextSensor *value) {
     this->configuration_status_sensor_ = value;
     this->set_configuration_state_(this->configuration_state_);
@@ -182,6 +187,7 @@ class FP2Component : public Component, protected uart::UARTDevice
   binary_sensor::BinarySensor *presence_sensor_{nullptr};
   std::array<binary_sensor::BinarySensor *, 30> zone_sensors_{};
   std::array<binary_sensor::BinarySensor *, 30> native_zone_sensors_{};
+  std::array<text_sensor::TextSensor *, 30> native_zone_posture_sensors_{};
   bool allow_tx_{false};
   uint8_t query_sequence_{0};
   uint32_t query_interval_ms_{10000};
