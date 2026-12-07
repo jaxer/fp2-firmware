@@ -57,10 +57,10 @@ bool TargetZones::ingest(const Frame &frame, uint32_t now_ms) {
     bool definite = false;
     bool uncertain = false;
     for (const auto &target : snapshot_.targets) {
-      const uint8_t flag = target.flag_raw;
+      const uint8_t flag = target.status;
       if (flag != 0 && flag != 255) continue;
-      const int a = target.a_hundredths;
-      const int b = target.b_hundredths;
+      const int a = target.x_cm;
+      const int b = target.y_cm;
       // ±2 reported centi-units overapproximates truncation/float rounding.
       // Inclusive intervals intentionally retain both cells at boundaries.
       const int first_row = floor50(b - 2);

@@ -69,12 +69,17 @@ export interface ScalarConfiguration {
   fresh: boolean;
 }
 export interface RadarTarget {
-  id: number;
-  a_hundredths: number;
-  b_hundredths: number;
-  flag_raw: number;
+  /** Tracker slot 0–9; reused between people, not a person ID. */
+  slot: number;
+  /** Across the sensor face; +400 cm is grid column 0. */
+  x_cm: number;
+  /** Distance out from the sensor. */
+  y_cm: number;
+  /** 0 normal; nonzero feeds the radar's target filter. */
+  status: number;
   raw_hex: string;
 }
+export type Posture = "sitting" | "standing" | "none";
 export interface PanelState {
   zones: Record<number, ZoneConfiguration>;
   specialMaps: Record<number, MapConfiguration>;

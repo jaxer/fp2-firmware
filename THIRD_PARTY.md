@@ -5,6 +5,11 @@
   This repository links to that guide instead of copying its photographs or
   upstream implementation. It is an independent implementation informed by the
   published findings and further firmware/hardware investigation.
+- **[JameZUK/esphome_fp2_ng](https://github.com/JameZUK/esphome_fp2_ng)**: MIT for
+  its own work. Its [protocol notes](https://github.com/JameZUK/esphome_fp2_ng/blob/main/docs/protocol.md)
+  supplied the target-record field meanings, the posture classes and their
+  0157 enable, the 0103 and 0115 event codes, setting enums and the Aqara
+  zone-type list. This repository reimplements them; no code is copied.
 - **[ESPHome](https://github.com/esphome/esphome)**: MIT; compiled as a dependency.
   The build guard supplies a nonpersistent implementation of its preference
   interface and applies a narrowly pinned generated-source patch.

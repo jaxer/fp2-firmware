@@ -9,6 +9,7 @@ import {
   targetToGrid,
   ZONE_TYPE_CODES,
   decodeTargetMetadata,
+  postureName,
 } from "../src/protocol.ts";
 test("native MSB-first mask and bounded rectangle", () => {
   const mask = "80" + "00".repeat(39);
@@ -37,7 +38,7 @@ test("isolated target event decodes exactly", () => {
       decodeTargets(receipt[key].event.data.payload_hex),
       receipt[key].decoded_targets,
     );
-  assert.deepEqual(targetToGrid({ a_hundredths: 380, b_hundredths: 108 }), {
+  assert.deepEqual(targetToGrid({ x_cm: 380, y_cm: 108 }), {
     column: 0.4,
     row: 2.16,
   });
@@ -54,7 +55,7 @@ test("target decoder rejects otherwise consistent oversized reports", () => {
   assert.throws(() => decodeTargets(payload), /Malformed/);
 });
 
-test("isolated target metadata preserves native offsets without assigning units", () => {
+test("target metadata names the 0117 fields", () => {
   const receipt = JSON.parse(
     readFileSync(
       new URL("../../tests/fixtures/targets.json", import.meta.url),
@@ -64,12 +65,13 @@ test("isolated target metadata preserves native offsets without assigning units"
   for (const key of ["first_event", "last_event"]) {
     const raw = receipt[key].decoded_targets[0].raw_hex;
     assert.deepEqual(decodeTargetMetadata(raw), {
-      u16_at_5: 0,
-      u16_at_7: 0,
-      u16_at_9: 0,
-      byte_11: 0,
-      byte_12: 2,
-      byte_13: 5,
+      z_raw: 0,
+      speed_cm_s: 0,
+      snr_raw: 0,
+      status: 0,
+      posture_code: 2,
+      posture: "standing",
+      zone: 5,
     });
     assert.deepEqual(
       decodeTargetMetadata(raw.toUpperCase()),
@@ -82,11 +84,23 @@ test("isolated target metadata preserves native offsets without assigning units"
 
 test("target metadata u16 words are big endian and byte fields stay separate", () => {
   assert.deepEqual(decodeTargetMetadata("0000000000010203040506070809"), {
-    u16_at_5: 0x0102,
-    u16_at_7: 0x0304,
-    u16_at_9: 0x0506,
-    byte_11: 7,
-    byte_12: 8,
-    byte_13: 9,
+    z_raw: 0x0102,
+    speed_cm_s: 0x0304,
+    snr_raw: 0x0506,
+    status: 7,
+    posture_code: 8,
+    posture: null,
+    zone: 9,
   });
+});
+
+test("posture codes map to the radar classifier's classes", () => {
+  assert.equal(postureName(1), "sitting");
+  assert.equal(postureName(2), "standing");
+  assert.equal(postureName(255), "none");
+  for (const code of [0, 3, 254]) assert.equal(postureName(code), null);
+  assert.equal(
+    decodeTargetMetadata("0300640064000000000000000107").posture,
+    "sitting",
+  );
 });

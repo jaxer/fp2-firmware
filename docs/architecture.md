@@ -11,6 +11,7 @@ ESP32
   fp2.cpp                              scheduler / API / UART adapter
        ├── protocol                     framing and scalar validation
        ├── occupancy, targets           authoritative report state
+       ├── report_names                 labels for decoded event codes
        ├── normal_commands              bounded command builders
        ├── configuration_reader         monitor read transaction
        ├── native_snapshot              atomic configuration observation

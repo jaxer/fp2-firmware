@@ -44,6 +44,10 @@ def unique_zones(config):
         "enable_target_reports", False
     ):
         raise cv.Invalid("enable_target_events requires enable_target_reports")
+    if config.get("enable_posture_reports", False) and not config.get(
+        "enable_target_reports", False
+    ):
+        raise cv.Invalid("enable_posture_reports requires enable_target_reports")
     if config.get("enable_target_reports", False) and not config.get("allow_tx", False):
         raise cv.Invalid("enable_target_reports requires allow_tx")
     if config.get("enable_orientation", False) and "orientation_i2c_id" not in config:
@@ -75,6 +79,7 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional("allow_configuration", default=False): cv.boolean,
             cv.Optional("enable_target_reports", default=False): cv.boolean,
             cv.Optional("enable_target_events", default=False): cv.boolean,
+            cv.Optional("enable_posture_reports", default=False): cv.boolean,
             cv.Optional("enable_orientation", default=False): cv.boolean,
             cv.Optional("orientation_native_i2c", default=False): cv.boolean,
             cv.Optional("orientation_i2c_id"): cv.use_id(i2c.I2CBus),
@@ -237,6 +242,7 @@ async def to_code(config):
             cg.add(var.set_orientation_native_i2c(bus, bus_config["frequency"]))
     cg.add(var.set_enable_target_reports(config["enable_target_reports"]))
     cg.add(var.set_enable_target_events(config["enable_target_events"]))
+    cg.add(var.set_enable_posture_reports(config["enable_posture_reports"]))
     if config["enable_target_events"]:
         cg.add_define("USE_FP2_TARGET_EVENTS")
     cg.add(var.set_stale_timeout(config["stale_timeout"].total_milliseconds))

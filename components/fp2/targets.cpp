@@ -12,6 +12,15 @@ int16_t signed_be16(const uint8_t *p) {
   return static_cast<int16_t>(value >= 32768 ? value - 65536 : value);
 }
 }  // namespace
+const char *posture_name(uint8_t code) {
+  switch (static_cast<Posture>(code)) {
+    case Posture::SITTING: return "sitting";
+    case Posture::STANDING: return "standing";
+    case Posture::NONE: return "none";
+  }
+  return nullptr;
+}
+
 bool decode_targets(const Frame &frame, TargetSnapshot &output) {
   const auto &p = frame.payload;
   if (frame.operation != 5 || p.size() < 6 || p.size() > 2048 ||
@@ -25,15 +34,15 @@ bool decode_targets(const Frame &frame, TargetSnapshot &output) {
   for (size_t i = 0; i < count; ++i) {
     const auto *record = p.data() + 6 + 14 * i;
     Target target;
-    target.id = record[0];
-    target.a_hundredths = signed_be16(record + 1);
-    target.b_hundredths = signed_be16(record + 3);
-    target.field_5_6_raw = be16(record + 5);
-    target.magnitude_raw = be16(record + 7);
-    target.scaled_field_raw = be16(record + 9);
-    target.flag_raw = record[11];
-    target.r29_or_ff_raw = record[12];
-    target.r30_raw = record[13];
+    target.slot = record[0];
+    target.x_cm = signed_be16(record + 1);
+    target.y_cm = signed_be16(record + 3);
+    target.z_raw = be16(record + 5);
+    target.speed_cm_s = be16(record + 7);
+    target.snr_raw = be16(record + 9);
+    target.status = record[11];
+    target.posture = record[12];
+    target.zone = record[13];
     std::copy(record, record + 14, target.raw.begin());
     result.targets.push_back(target);
   }

@@ -3,25 +3,31 @@
 #include <array>
 
 namespace fp2_wire {
-// Lossless0117 record representation. A/B are signed wire integers in
-// hundredths of native coordinates; physical units/axis names are unproved.
+// 0117 byte 12. FW1's classifier votes over its window; ties and new tracks
+// resolve to STANDING, so without the 0157 posture enable every track reads
+// STANDING. NONE (0xFF) accompanies a nonzero status byte.
+enum class Posture : uint8_t { SITTING = 1, STANDING = 2, NONE = 0xFF };
+// Stable lowercase name, or nullptr for a code FW1 is not known to send.
+const char *posture_name(uint8_t code);
+
+// Lossless 0117 record. Field meanings follow docs/protocol.md.
 struct Target {
-  uint8_t id{};
-  int16_t a_hundredths{};
-  int16_t b_hundredths{};
-  uint16_t field_5_6_raw{};
-  uint16_t magnitude_raw{};
-  uint16_t scaled_field_raw{};
-  uint8_t flag_raw{};
-  uint8_t r29_or_ff_raw{};
-  uint8_t r30_raw{};
+  uint8_t slot{};            // tracker slot 0..9; reused, not a person ID
+  int16_t x_cm{};            // across the sensor face; +400 is grid column 0
+  int16_t y_cm{};            // distance out from the sensor
+  uint16_t z_raw{};          // always zero in FW1
+  uint16_t speed_cm_s{};     // planar speed magnitude, not a signed velocity
+  uint16_t snr_raw{};        // scaled tracker statistic; not dB
+  uint8_t status{};          // 0 normal; nonzero feeds the native target filter
+  uint8_t posture{};         // see Posture
+  uint8_t zone{};            // first native zone at the position; 0 none
   std::array<uint8_t, 14> raw{};
 };
 struct TargetSnapshot {
   uint8_t sequence{};
   std::vector<Target> targets;
 };
-// Only exact0117/op5/type6 snapshots within the transport2048-byte payload
+// Only exact 0117/op5/type6 snapshots within the transport 2048-byte payload
 // bound. No invented target capacity or eligibility/posture filter. Empty is
 // valid; malformed input leaves output unchanged. No clock, I/O or freshness.
 bool decode_targets(const Frame &frame, TargetSnapshot &output);
