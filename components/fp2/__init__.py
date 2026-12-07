@@ -32,6 +32,10 @@ def unique_zones(config):
     native_ids = [zone["zone_id"] for zone in config.get("native_zones", [])]
     if len(native_ids) != len(set(native_ids)):
         raise cv.Invalid("Each fp2 native zone_id must be unique")
+    if any("posture" in zone for zone in config.get("native_zones", [])) and not (
+        config.get("enable_posture_reports", False)
+    ):
+        raise cv.Invalid("A native zone posture requires enable_posture_reports")
     if len(ids) != len(set(ids)):
         raise cv.Invalid("Each fp2 zone_id must be unique")
     if config.get("enable_native_snapshot", False) and not config.get(
@@ -130,7 +134,12 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional("native_zones", default=[]): cv.ensure_list(
                 binary_sensor.binary_sensor_schema(
                     device_class=DEVICE_CLASS_OCCUPANCY
-                ).extend({cv.Required("zone_id"): cv.int_range(min=1, max=30)})
+                ).extend(
+                    {
+                        cv.Required("zone_id"): cv.int_range(min=1, max=30),
+                        cv.Optional("posture"): text_sensor.text_sensor_schema(),
+                    }
+                )
             ),
             cv.Optional("zones", default=[]): cv.ensure_list(
                 binary_sensor.binary_sensor_schema(
@@ -260,6 +269,9 @@ async def to_code(config):
     for zone in config["native_zones"]:
         entity = await binary_sensor.new_binary_sensor(zone)
         cg.add(var.add_native_zone(zone["zone_id"], entity))
+        if "posture" in zone:
+            entity = await text_sensor.new_text_sensor(zone["posture"])
+            cg.add(var.add_native_zone_posture(zone["zone_id"], entity))
     for zone in config["zones"]:
         entity = await binary_sensor.new_binary_sensor(zone)
         cg.add(var.add_zone(zone["zone_id"], entity))

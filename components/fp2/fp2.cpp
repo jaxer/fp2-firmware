@@ -362,6 +362,20 @@ void FP2Component::sync_occupancy_() {
     sync(this->zone_sensors_[id - 1], this->host_zone_[id - 1] ? this->target_zones_.zone(id)
                                                             : this->occupancy_.zone(id));
     sync(this->native_zone_sensors_[id - 1], this->occupancy_.zone(id));
+    if (auto *posture = this->native_zone_posture_sensors_[id - 1]) {
+      // An empty zone has no posture; an occupied one needs a fresh classified track.
+      const auto &zone = this->occupancy_.zone(id);
+      const char *state = "unknown";
+      if (orientation_ready && zone.known && !zone.occupied) {
+        state = "empty";
+      } else if (orientation_ready && zone.known && this->target_zones_.snapshot_known() &&
+                 now - this->last_tracking_at_ < 5000) {
+        const auto code = ::fp2_wire::posture_in_zone(this->target_zones_.latest_snapshot(), id);
+        if (code != ::fp2_wire::Posture::NONE)
+          state = ::fp2_wire::posture_name(static_cast<uint8_t>(code));
+      }
+      if (!posture->has_state() || posture->state != state) posture->publish_state(state);
+    }
   }
 }
 

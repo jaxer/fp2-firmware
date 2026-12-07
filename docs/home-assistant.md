@@ -79,7 +79,12 @@ and radar zone ([field meanings](protocol.md#target-records-and-freshness)).
 Posture comes from the radar's own sitting/standing classifier, which runs only
 after the component writes 0157; `enable_posture_reports: true` (on in
 `firmware/fp2-base.yaml`, needs `enable_target_reports`) does that after every
-0112 enable. Without it every target reads standing. The `last_report` sensor
+0112 enable. Without it every target reads standing. A `posture:` entry
+under a native zone adds its text sensor (`Native zone N posture`, disabled by
+default): `empty` while the zone is unoccupied, `standing` if any track in it
+stands, otherwise `sitting`, and `unknown` while the zone is occupied without a
+fresh classified track inside it. It follows the radar's own zone assignment of
+each track, so where zones overlap only the lowest zone ID has a posture. The `last_report` sensor
 names decoded 0103, 0115 and 0154 codes, for example `id=0x0115 type=0x01
 value=513 (zone 2 enter)`.
 

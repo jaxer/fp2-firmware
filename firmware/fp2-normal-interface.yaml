@@ -26,67 +26,160 @@ fp2:
     name: Auto edge candidate
   configuration_status:
     name: Configuration status
+  # Each zone's posture is that of whoever is in it, by the radar's own classifier
+  # and its own zone assignment of each track: standing, sitting, empty or
+  # unknown. Off by default: enable the ones you use.
   native_zones:
     - zone_id: 1
       name: Native zone 1 occupancy
+      posture:
+        name: Native zone 1 posture
+        disabled_by_default: true
     - zone_id: 2
       name: Native zone 2 occupancy
+      posture:
+        name: Native zone 2 posture
+        disabled_by_default: true
     - zone_id: 3
       name: Native zone 3 occupancy
+      posture:
+        name: Native zone 3 posture
+        disabled_by_default: true
     - zone_id: 4
       name: Native zone 4 occupancy
+      posture:
+        name: Native zone 4 posture
+        disabled_by_default: true
     - zone_id: 5
       name: Native zone 5 occupancy
+      posture:
+        name: Native zone 5 posture
+        disabled_by_default: true
     - zone_id: 6
       name: Native zone 6 occupancy
+      posture:
+        name: Native zone 6 posture
+        disabled_by_default: true
     - zone_id: 7
       name: Native zone 7 occupancy
+      posture:
+        name: Native zone 7 posture
+        disabled_by_default: true
     - zone_id: 8
       name: Native zone 8 occupancy
+      posture:
+        name: Native zone 8 posture
+        disabled_by_default: true
     - zone_id: 9
       name: Native zone 9 occupancy
+      posture:
+        name: Native zone 9 posture
+        disabled_by_default: true
     - zone_id: 10
       name: Native zone 10 occupancy
+      posture:
+        name: Native zone 10 posture
+        disabled_by_default: true
     - zone_id: 11
       name: Native zone 11 occupancy
+      posture:
+        name: Native zone 11 posture
+        disabled_by_default: true
     - zone_id: 12
       name: Native zone 12 occupancy
+      posture:
+        name: Native zone 12 posture
+        disabled_by_default: true
     - zone_id: 13
       name: Native zone 13 occupancy
+      posture:
+        name: Native zone 13 posture
+        disabled_by_default: true
     - zone_id: 14
       name: Native zone 14 occupancy
+      posture:
+        name: Native zone 14 posture
+        disabled_by_default: true
     - zone_id: 15
       name: Native zone 15 occupancy
+      posture:
+        name: Native zone 15 posture
+        disabled_by_default: true
     - zone_id: 16
       name: Native zone 16 occupancy
+      posture:
+        name: Native zone 16 posture
+        disabled_by_default: true
     - zone_id: 17
       name: Native zone 17 occupancy
+      posture:
+        name: Native zone 17 posture
+        disabled_by_default: true
     - zone_id: 18
       name: Native zone 18 occupancy
+      posture:
+        name: Native zone 18 posture
+        disabled_by_default: true
     - zone_id: 19
       name: Native zone 19 occupancy
+      posture:
+        name: Native zone 19 posture
+        disabled_by_default: true
     - zone_id: 20
       name: Native zone 20 occupancy
+      posture:
+        name: Native zone 20 posture
+        disabled_by_default: true
     - zone_id: 21
       name: Native zone 21 occupancy
+      posture:
+        name: Native zone 21 posture
+        disabled_by_default: true
     - zone_id: 22
       name: Native zone 22 occupancy
+      posture:
+        name: Native zone 22 posture
+        disabled_by_default: true
     - zone_id: 23
       name: Native zone 23 occupancy
+      posture:
+        name: Native zone 23 posture
+        disabled_by_default: true
     - zone_id: 24
       name: Native zone 24 occupancy
+      posture:
+        name: Native zone 24 posture
+        disabled_by_default: true
     - zone_id: 25
       name: Native zone 25 occupancy
+      posture:
+        name: Native zone 25 posture
+        disabled_by_default: true
     - zone_id: 26
       name: Native zone 26 occupancy
+      posture:
+        name: Native zone 26 posture
+        disabled_by_default: true
     - zone_id: 27
       name: Native zone 27 occupancy
+      posture:
+        name: Native zone 27 posture
+        disabled_by_default: true
     - zone_id: 28
       name: Native zone 28 occupancy
+      posture:
+        name: Native zone 28 posture
+        disabled_by_default: true
     - zone_id: 29
       name: Native zone 29 occupancy
+      posture:
+        name: Native zone 29 posture
+        disabled_by_default: true
     - zone_id: 30
       name: Native zone 30 occupancy
+      posture:
+        name: Native zone 30 posture
+        disabled_by_default: true
 
 api:
   # Required by pinned fire_homeassistant_event; FP2 emits only its fixed target
