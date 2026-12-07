@@ -237,7 +237,7 @@ export class Fp2LocalCard extends LitElement {
           >${editable ? this.t("Draft") : this.layer === "zone" ? this.t("Presence map") : this.t(SPECIAL_MAPS.find((m) => String(m.attribute) === this.layer)?.label ?? "")}</strong
         ><span class="pill">16 × 20</span>
       </div>
-      <p class="tiny">${this.t("Radar coordinate grid · not metres")}</p>
+      <p class="tiny">${this.t("Radar grid · 0.5 m cells")}</p>
       ${
         editable
           ? html`<div class="tools">
@@ -339,7 +339,7 @@ export class Fp2LocalCard extends LitElement {
         >
       </div>
       <p class="tiny">
-        ${this.t("Report: {report}. Protocol fields without confirmed physical units.", { report: report ? this.t("{seconds} s ago · sequence {sequence}", { seconds: Math.max(0, Math.floor(elapsed / 1000)), sequence: report.sequence }) : this.t("not received yet") })}
+        ${this.t("Report: {report}.", { report: report ? this.t("{seconds} s ago · sequence {sequence}", { seconds: Math.max(0, Math.floor(elapsed / 1000)), sequence: report.sequence }) : this.t("not received yet") })}
       </p>
       ${
         fresh
@@ -350,29 +350,34 @@ export class Fp2LocalCard extends LitElement {
                     m = decodeTargetMetadata(t.raw_hex);
                   } catch {
                     return html`<p>
-                      ${this.t("T{id}: invalid record", { id: t.id })}
+                      ${this.t("T{id}: invalid record", { id: t.slot })}
                     </p>`;
                   }
                   const p = targetToGrid(t);
                   const fields = [
-                    [this.t("Coordinate a · raw"), t.a_hundredths],
-                    [this.t("Coordinate b · raw"), t.b_hundredths],
-                    [this.t("u16 · bytes 5–6"), m.u16_at_5],
-                    [this.t("Speed · raw"), m.u16_at_7],
-                    [this.t("SNR · code"), m.u16_at_9],
-                    [this.t("Status · byte 11"), m.byte_11],
+                    [this.t("X · cm"), t.x_cm],
+                    [this.t("Y · cm"), t.y_cm],
+                    [this.t("Speed · cm/s"), m.speed_cm_s],
+                    [this.t("SNR · code"), m.snr_raw],
+                    [this.t("Status"), m.status],
                     [
-                      this.t("Posture · code"),
-                      m.byte_12 === 255 ? this.t("255 · no value") : m.byte_12,
+                      this.t("Posture"),
+                      m.posture === "sitting"
+                        ? this.t("Sitting")
+                        : m.posture === "standing"
+                          ? this.t("Standing")
+                          : m.posture === "none"
+                            ? this.t("No value")
+                            : this.t("Code {code}", { code: m.posture_code }),
                     ],
                     [
                       this.t("Radar zone"),
-                      m.byte_13 === 0 ? this.t("0 · no match") : m.byte_13,
+                      m.zone === 0 ? this.t("0 · no match") : m.zone,
                     ],
                   ];
                   return html`<article class="target-card">
                     <div class="row">
-                      <strong>T${t.id}</strong
+                      <strong>T${t.slot}</strong
                       ><span class="pill"
                         >c${p.column.toFixed(2)} · r${p.row.toFixed(2)}</span
                       >
@@ -400,7 +405,7 @@ export class Fp2LocalCard extends LitElement {
             </p>`
       }
       <p class="tiny">
-        ${this.t("Byte offsets start at 0 within each target record. Field meanings are only partly understood. SNR is a scaled code, not dB or confidence; posture is code 1/2 without confirmed posture names; code 2 is also the default (255 means no value with a nonzero status). Zone is the radar classifier’s first match, not a geometry check against this page. Speed uses internal units ×100; the physical scale is unconfirmed. These fields are not confidence estimates.")}
+        ${this.t("Slot is the radar's tracker slot 0–9 and is reused between people. X runs across the sensor face (+400 cm is grid column 0), Y is the distance out from the sensor. Speed is a magnitude without direction. SNR is a scaled tracker code, not dB or confidence. Posture comes from the radar's own sitting/standing classifier and needs posture reports on; without them every target reads standing. Zone is the radar's first matching zone, not a geometry check against this page.")}
       </p>
     </section>`;
   }
@@ -490,7 +495,9 @@ export class Fp2LocalCard extends LitElement {
             @change=${(e: Event) => this.zoneProperty("type", Number((e.target as HTMLSelectElement).value))}
           >
             ${ZONE_TYPE_CODES.map((code, i) => html`<option value=${i}>${ZONE_TYPE_NAMES[i] ? `${this.t(ZONE_TYPE_NAMES[i])} · ` : ""}${code} · raw ${i}</option>`)}
-          </select></label
+          </select><span class="tiny"
+            >${this.t("The radar acts only on Bed: with zone sensitivity 3 it keeps a person who walked in even while they give no points. Other types are labels for the Aqara app.")}</span
+          ></label
         >${this.zoneField(this.t("0153 · write value (RAM raw: {raw}, inversion 0↔1)", { raw: z?.close_away_raw ?? "—" }), z ? (z.close_away_raw === 0 ? 1 : 0) : undefined, "close_away_value", 0, 1)}
       </div>
       ${
@@ -866,7 +873,7 @@ export class Fp2LocalCard extends LitElement {
               ? html`<p class="tiny">
                     ${this.t("Target report: {seconds} s ago · N{count}", { seconds: Math.max(0, Math.floor((Date.now() - s.targets.receivedAt) / 1000)), count: s.targets.count })}
                   </p>
-                  ${s.targets.items.map((t) => html`<p class="tiny">T${t.id} · a=${t.a_hundredths}, b=${t.b_hundredths} · flag=${t.flag_raw}</p>`)}`
+                  ${s.targets.items.map((t) => html`<p class="tiny">T${t.slot} · x=${t.x_cm}, y=${t.y_cm} · status=${t.status}</p>`)}`
               : html`<p>${this.t("Waiting for an actual target report.")}</p>`
           }
           <div class="events">

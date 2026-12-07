@@ -55,6 +55,9 @@ class DomainTests(unittest.TestCase):
             "occupancy", ["occupancy", "protocol"], frame(bytes([1, 4, 0, 1]))
         )
 
+    def test_report_names(self):
+        self.compile_run("report_names", ["report_names", "targets"])
+
     def test_target_zones(self):
         self.compile_run(
             "target_zones",

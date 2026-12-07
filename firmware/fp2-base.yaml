@@ -70,6 +70,7 @@ fp2:
     name: Research illuminance
     internal: true
   enable_target_reports: true
+  enable_posture_reports: true
   enable_orientation: true
   orientation_native_i2c: true
   orientation_i2c_id: orientation_bus

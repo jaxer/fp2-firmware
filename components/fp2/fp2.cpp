@@ -188,9 +188,15 @@ void FP2Component::loop() {
       this->target_zones_.invalidate();
     this->sync_occupancy_();
     if (scalar) {
-      std::snprintf(this->report_, sizeof(this->report_), "id=0x%04X type=0x%02X value=%lu",
-                    static_cast<unsigned>(attribute), static_cast<unsigned>(type),
-                    static_cast<unsigned long>(value));
+      const int used = std::snprintf(this->report_, sizeof(this->report_), "id=0x%04X type=0x%02X value=%lu",
+                                     static_cast<unsigned>(attribute), static_cast<unsigned>(type),
+                                     static_cast<unsigned long>(value));
+      char label[40];
+      if (report && used > 0 && size_t(used) < sizeof(this->report_) &&
+          ::fp2_wire::describe_report(attribute, value, label, sizeof(label))) {
+        std::snprintf(this->report_ + used, sizeof(this->report_) - used, " (%s)", label);
+        ESP_LOGD(TAG, "Report 0x%04X: %s", static_cast<unsigned>(attribute), label);
+      }
     } else {
       // Never expose variable-length zone, calibration, or arbitrary payload data.
       std::snprintf(this->report_, sizeof(this->report_), "op=0x%02X bytes=%u",
@@ -662,6 +668,12 @@ void FP2Component::send_auxiliary_(uint32_t now) {
     this->send_frame_(this->query_sequence_++, 2, payload, sizeof(payload));
     this->target_enable_sent_ = true;
     this->last_target_enable_at_ = now;
+    // The posture enable rides on every 0112 (re)send, one frame later.
+    this->posture_enable_pending_ = this->enable_posture_reports_;
+  } else if (this->posture_enable_pending_) {
+    const uint8_t payload[] = {0x01, 0x57, 0x04, 0x01};
+    if (this->send_frame_(this->query_sequence_++, 2, payload, sizeof(payload)))
+      this->posture_enable_pending_ = false;
   } else if (!this->pending_acks_.empty()) {
     const Ack ack = this->pending_acks_.front();
     this->pending_acks_.pop_front();
@@ -768,6 +780,8 @@ bool FP2Component::send_frame_(uint8_t sequence, uint8_t operation, const uint8_
                            (operation == 3 && size == 4 && payload[2] == 0 && payload[3] == 0) ||
                            (this->enable_target_reports_ && operation == 2 && size == 4 &&
                             payload[0] == 1 && payload[1] == 0x12 && payload[2] == 4 && payload[3] == 1) ||
+                           (this->enable_posture_reports_ && operation == 2 && size == 4 &&
+                            payload[0] == 1 && payload[1] == 0x57 && payload[2] == 4 && payload[3] == 1) ||
                            (this->enable_orientation_ && (operation == 4 || operation == 5) &&
                             ((size == 5 && payload[0] == 1 && payload[1] == 0x20 && payload[2] == 1) ||
                              (size == 4 && payload[0] == 1 && payload[1] == 0x43 && payload[2] == 0)))))

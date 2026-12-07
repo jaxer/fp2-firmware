@@ -6,6 +6,7 @@
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "protocol.h"
+#include "report_names.h"
 #include "esphome/core/defines.h"
 #ifdef USE_FP2_TARGET_EVENTS
 #include "esphome/components/api/custom_api_device.h"
@@ -55,6 +56,9 @@ class FP2Component : public Component, protected uart::UARTDevice
   void set_enable_native_snapshot(bool value) { this->enable_native_snapshot_ = value; }
   void set_enable_target_reports(bool value) { this->enable_target_reports_ = value; }
   void set_enable_target_events(bool value) { this->enable_target_events_ = value; }
+  // Writes 0157 = true after each 0112 enable so 0117 byte 12 and 0154 carry
+  // the FW1 posture classifier instead of the constant start value.
+  void set_enable_posture_reports(bool value) { this->enable_posture_reports_ = value; }
   void set_zone_grid(uint8_t id, const std::vector<uint8_t> &grid);
   enum class ConfigurationState { IDLE, QUEUED, SENT, ACKNOWLEDGED, REJECTED, UNCONFIRMED };
   void set_allow_configuration(bool value) { this->allow_configuration_ = value; }
@@ -168,6 +172,8 @@ class FP2Component : public Component, protected uart::UARTDevice
   uint32_t target_wire_frames_{0};
   bool enable_target_events_{false};
   bool target_enable_sent_{false};
+  bool enable_posture_reports_{false};
+  bool posture_enable_pending_{false};
   uint32_t last_target_enable_at_{0};
   uint32_t last_target_at_{0};
   uint32_t last_tracking_at_{0};

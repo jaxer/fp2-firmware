@@ -8,10 +8,10 @@
     },
     "decoded_targets": [
       {
-        "id": 1,
-        "a_hundredths": 100,
-        "b_hundredths": 100,
-        "flag_raw": 0,
+        "slot": 1,
+        "x_cm": 100,
+        "y_cm": 100,
+        "status": 0,
         "raw_hex": "0100640064000000000000000205"
       }
     ]
@@ -24,10 +24,10 @@
     },
     "decoded_targets": [
       {
-        "id": 1,
-        "a_hundredths": 100,
-        "b_hundredths": 100,
-        "flag_raw": 0,
+        "slot": 1,
+        "x_cm": 100,
+        "y_cm": 100,
+        "status": 0,
         "raw_hex": "0100640064000000000000000205"
       }
     ]

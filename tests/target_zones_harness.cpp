@@ -2,6 +2,7 @@
 #include "target_zones.h"
 #include <cassert>
 #include <iostream>
+#include <string>
 using namespace fp2_wire;
 void boundary_tests(Frame original) {
   TargetZones m; std::array<uint8_t,40> grid{};assert(!m.snapshot_known());
@@ -20,7 +21,21 @@ void boundary_tests(Frame original) {
   point(100,100,0); assert(m.ingest(f,10));
   assert(m.zone(30).known && m.zone(30).occupied);
   assert(m.snapshot_known()&&m.latest_snapshot().targets.size()==1);
-  assert(m.latest_snapshot().targets[0].a_hundredths==100);
+  assert(m.latest_snapshot().targets[0].x_cm==100);
+  {
+    // Named fields: slot 3, speed 0x0102, SNR 0x0304, posture sitting, zone 7.
+    Frame named=f; auto &q=named.payload;
+    q[6]=3;q[13]=1;q[14]=2;q[15]=3;q[16]=4;q[18]=1;q[19]=7;
+    TargetSnapshot s; assert(decode_targets(named,s));
+    const auto &t=s.targets[0];
+    assert(t.slot==3&&t.x_cm==100&&t.y_cm==100&&t.z_raw==0);
+    assert(t.speed_cm_s==0x0102&&t.snr_raw==0x0304&&t.status==0);
+    assert(t.posture==uint8_t(Posture::SITTING)&&t.zone==7);
+    assert(std::string(posture_name(1))=="sitting");
+    assert(std::string(posture_name(2))=="standing");
+    assert(std::string(posture_name(255))=="none");
+    assert(posture_name(0)==nullptr&&posture_name(3)==nullptr);
+  }
   point(0,100,0); assert(m.ingest(f,20));assert(!m.zone(30).known);
   point(100,100,255); assert(m.ingest(f,30));assert(!m.zone(30).known);
   point(-100,100,255); assert(m.ingest(f,40));
@@ -37,7 +52,7 @@ void boundary_tests(Frame original) {
   f=good;f.payload.pop_back();assert(!m.ingest(f,100));
   f=good;f.payload.push_back(0);assert(!m.ingest(f,100));
   assert(m.zone(30).updated_ms==90 && m.zone(30).occupied);
-  assert(m.snapshot_known()&&m.latest_snapshot().targets[0].a_hundredths==100);
+  assert(m.snapshot_known()&&m.latest_snapshot().targets[0].x_cm==100);
   // Explicit32target MVPbound, with no out-of-bounds access.
   f=good;f.payload.resize(6+14*32,0);f.payload[3]=1;f.payload[4]=193;f.payload[5]=32;
   assert(m.ingest(f,110));

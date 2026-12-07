@@ -74,6 +74,15 @@ Enable the ESPHome integration's permission for device-initiated HA actions so
 created. Raw target events may still be recorded by HA; disabled diagnostic
 entities alone do not suppress event history.
 
+The target panel shows each track's slot, position in cm, speed, status, posture
+and radar zone ([field meanings](protocol.md#target-records-and-freshness)).
+Posture comes from the radar's own sitting/standing classifier, which runs only
+after the component writes 0157; `enable_posture_reports: true` (on in
+`firmware/fp2-base.yaml`, needs `enable_target_reports`) does that after every
+0112 enable. Without it every target reads standing. The `last_report` sensor
+names decoded 0103, 0115 and 0154 codes, for example `id=0x0115 type=0x01
+value=513 (zone 2 enter)`.
+
 ## Workflow
 
 Open the editor and choose **Refresh from radar** once. Thirty zone records,

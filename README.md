@@ -67,6 +67,8 @@ CI builds use disposable credentials and are **not installation images**.
 
 [hansihe/esphome_fp2](https://github.com/hansihe/esphome_fp2) provided the original
 FP2 ESPHome work, UART research and illustrated board-access guide that made
-this work possible. See [credits and third-party notices](THIRD_PARTY.md).
+this work possible. [JameZUK/esphome_fp2_ng](https://github.com/JameZUK/esphome_fp2_ng)
+decoded the target-record fields, posture classes, event codes and zone types
+this project uses. See [credits and third-party notices](THIRD_PARTY.md).
 
 Project code and documentation: [MIT](LICENSE).
