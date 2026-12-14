@@ -51,6 +51,28 @@ SOURCES = """dss_angle dss_cube dss_direction dss_doppler dss_range dss_points
  dss_sleep_vital_log dss_sleep_vitals dss_sleep_waveform""".split()
 
 
+# TI GTRACK's sine/cosine table lookup converts a negative float to uint32_t
+# when an angle difference leaves its -179..180 degree table (a track behind
+# the sensor gets azimuth + pi). That conversion is undefined in C: the
+# device's Arm FPU saturates it to index 0, x86-64 wraps it far outside the
+# table and crashes. Host builds use the device's conversion; the firmware
+# compiles TI's file unchanged.
+GTRACK_TABLE_INDEX = "i = (uint32_t) (theta - x1);"
+DEVICE_TABLE_INDEX = "i = (theta - x1) > 0.0f ? (uint32_t) (theta - x1) : 0u;"
+
+
+def device_gtrack_source(name, upstream, output):
+    source = upstream / LIBRARY_PATH / name
+    if name != "src/gtrack_math.c":
+        return source
+    text = source.read_text()
+    if text.count(GTRACK_TABLE_INDEX) != 1:
+        raise RuntimeError("GTRACK table lookup changed; review the host conversion")
+    patched = Path(output).with_name("gtrack_math_device.c")
+    patched.write_text(text.replace(GTRACK_TABLE_INDEX, DEVICE_TABLE_INDEX))
+    return patched
+
+
 def build(
     output,
     upstream=DEFAULT_OUTPUT,
@@ -90,7 +112,7 @@ def build(
             str(Path(__file__).parent / "rehearsal.c"),
             *(str(fw[name + ".c"]) for name in SOURCES),
             *(
-                str(upstream / LIBRARY_PATH / name)
+                str(device_gtrack_source(name, upstream, output))
                 for name in DIGESTS
                 if name.endswith(".c")
             ),
