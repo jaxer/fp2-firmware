@@ -409,6 +409,7 @@ void sample(unsigned frame) {
             self.assertTrue(all(abs(p - 51) <= 1 for p in pulses), pulses)
 
     def test_round_trip(self):
+        require_gtrack()
         with tempfile.TemporaryDirectory() as directory:
             obj = recorder(directory)
             for i in range(1, FRAMES):
