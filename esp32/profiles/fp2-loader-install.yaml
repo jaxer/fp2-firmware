@@ -1,0 +1,33 @@
+# One-off profile that installs our radar firmware over the factory image; the generated header binds one device.
+packages:
+  recovery: !include fp2-radar-recovery.yaml
+
+esphome:
+  build_path: build/fp2-loader-install
+  includes:
+    - .loader-install/fp2_loader_install_image.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: id(radar).set_loader_install_image(&fp2_loader_install_image);
+
+uart:
+  flush_timeout: 100ms
+
+fp2:
+  id: radar
+  loader_install_status:
+    name: Loader install
+
+api:
+  actions:
+    - action: prepare_loader_install
+      then:
+        - lambda: |-
+            if (!id(radar).prepare_loader_install())
+              ESP_LOGW("fp2", "Loader install preflight request rejected");
+    - action: start_loader_install
+      then:
+        - lambda: |-
+            if (!id(radar).start_loader_install())
+              ESP_LOGW("fp2", "Loader install start request rejected");

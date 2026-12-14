@@ -1,26 +1,18 @@
-# Install on an Aqara FP2
+# Install the ESP32 firmware
 
-Open the FP2, back up its firmware, and install the replacement. Future updates
-can go over Wi-Fi.
+The first install is wired; later updates go over Wi-Fi. Supported: 16 MiB flash, secure boot and
+flash encryption disabled, and a bootloader and partition table that `project.py esp32 install-plan`
+accepts. Do not bypass its refusal.
 
-You need a **3.3 V FTDI/USB-to-serial adapter**, five wires, soldering tools and
-USB power for the FP2. On your computer, install Python 3.13,
-[uv](https://docs.astral.sh/uv/), `make` and a C++ compiler.
+Needs a 3.3 V USB-to-serial adapter with DTR and RTS, five wires, soldering tools, Python 3.13,
+[uv](https://docs.astral.sh/uv/), `make` and a C++ compiler. Run commands from the repository root.
 
-Run all commands from this repository’s folder.
+## 1. Wire the adapter
 
-## 1. Open the case
-
-Unplug the FP2. Remove the four rubber plugs on the back, then the four screws.
-Carefully separate the halves; the small USB board will unplug from the main board.
-
-Use [hansihe’s annotated board picture](https://github.com/hansihe/esphome_fp2/blob/main/FLASHING.md#connecting-wires)
-to find the solder points. Follow the **annotated diagram**, not the photograph
-of attached wires—the author notes that one wire in that photograph is wrong.
-
-## 2. Connect the adapter
-
-Set the adapter to **3.3 V logic**, then connect:
+Unplug the FP2, remove the four rubber plugs and four screws on the back, open the case. Solder
+points: the annotated diagram (not the photograph with wires) in
+[hansihe's guide](https://github.com/hansihe/esphome_fp2/blob/main/FLASHING.md#connecting-wires).
+Leave the adapter's power pin disconnected; power the FP2 from its own USB connector.
 
 | Adapter | FP2 |
 | --- | --- |
@@ -30,151 +22,75 @@ Set the adapter to **3.3 V logic**, then connect:
 | DTR | GPIO0 |
 | RTS | RST / EN |
 
-Leave the adapter’s power pin disconnected. Reconnect the FP2’s USB board and
-power the FP2 through its own USB connector. Plug the adapter into your computer.
-
-Replace `/dev/ttyUSB0` with your adapter’s serial port. On macOS, it usually
-starts with `/dev/cu.usbserial`. Set it once for the commands that follow:
+## 2. Back up the factory flash
 
 ```sh
-FP2_PORT=/dev/ttyUSB0
-```
-
-## 3. Save the original firmware
-
-First check that the device allows flashing:
-
-```sh
+FP2_PORT=/dev/ttyUSB0   # macOS: /dev/cu.usbserial-*
 uv run --with esptool==5.6.0 esptool --chip esp32 --port "$FP2_PORT" get-security-info
-```
-
-Continue only if **secure boot and flash encryption are disabled**. If either is
-enabled, stop: this guide does not cover that device.
-
-Now make the backup:
-
-```sh
 mkdir -p .tools
-uv run --with esptool==5.6.0 esptool --chip esp32 --port "$FP2_PORT" --baud 115200 read-flash 0 0x1000000 .tools/stock.bin
+uv run --with esptool==5.6.0 esptool --chip esp32 --port "$FP2_PORT" --baud 115200 read-flash 0 0x1000000 .tools/factory.bin
 ```
 
-Wait for it to finish. `stock.bin` should be **16 MiB**. Keep a second, private
-copy labelled for this FP2—it may contain passwords and calibration data.
+Stop if secure boot or flash encryption is enabled. The backup must be exactly 16 MiB and is the only
+way back to the factory firmware: keep a second private copy. It does not contain the radar's flash.
 
-## 4. Build the new firmware
+## 3. Download
 
-```sh
-python3 tools/configure.py
-```
+Take `fp2-esp32.bin` and `SHA256SUMS` from the
+[latest release](https://github.com/jaxer/fp2-firmware/releases/latest) into `.tools/release/` and check
+them with `shasum -a 256 -c SHA256SUMS --ignore-missing`. The image is the same for every unit: it holds
+no network, key or password, and embeds the radar firmware. GitHub Actions builds it from the tagged
+source (`.github/workflows/release.yml`); `python3 project.py release -- --version X` repeats the build.
 
-Enter your Wi-Fi name and password. Keep the resulting `firmware/secrets.yaml`;
-you’ll need it for Home Assistant and future updates.
-
-Then build:
-
-```sh
-make firmware
-```
-
-Installing more than one FP2 on the same Home Assistant? Give each its own
-name, or they collide on `fp2.local` and in Home Assistant:
+## 4. Flash
 
 ```sh
-make firmware NAME=fp2-2 FRIENDLY_NAME="FP2 2"
-```
-
-Use that name wherever this guide says `fp2`. The first build downloads the compiler, so give it time. Use this build, not
-the GitHub Actions image, which has test-only credentials.
-
-## 5. Install the radar helper
-
-The FP2 has a separate radar processor. It needs a small helper so our firmware
-can read its settings.
-
-**Keep power connected throughout this update. An interruption may leave the
-radar unusable; recovery is not yet proven.**
-
-Follow [the radar installation steps](radar.md#inputs-and-tools) using
-`.tools/stock.bin` and the same serial port. Finish installation and inspection,
-then return here. If the tool rejects your firmware version, stop.
-
-## 6. Write the ESP32 firmware
-
-Prepare the file to flash:
-
-```sh
-python3 tools/install_plan.py .tools/stock.bin
-```
-
-Find the `offset` value in the output. Replace `OFFSET` below with that value.
-This is where the app will be written. **Never use zero or run an erase command.**
-
-The tool accepts two stock bootloader builds and refuses anything else. The
-second one was checked by an offline diff and installed end to end on one unit.
-If yours is rejected, stop.
-
-```sh
+python3 project.py esp32 install-plan .tools/factory.bin --app .tools/release/fp2-esp32.bin   # prints "offset"
 uv run --with esptool==5.6.0 esptool --chip esp32 --port "$FP2_PORT" --baud 115200 write-flash OFFSET .tools/install/app.bin
-```
-
-Check the write, using the same offset:
-
-```sh
 uv run --with esptool==5.6.0 esptool --chip esp32 --port "$FP2_PORT" --baud 115200 verify-flash OFFSET .tools/install/app.bin
 ```
 
-Both commands must finish successfully before you continue.
+**Never write this image at offset 0 and never run an erase command.** Only the app slot is written;
+bootloader, partition table, NVS and calibration stay. `install-plan` writes `app.bin`, `plan.json`
+and `restore-app.bin` (the slot's previous contents) to `.tools/install/`, which must not exist yet.
 
-## 7. Add it to Home Assistant
+## 5. Wi-Fi and Home Assistant
 
-Home Assistant should discover an ESPHome device named **FP2**. If it doesn’t,
-add an ESPHome integration manually with the address `fp2.local`.
+On first start the image takes over the Wi-Fi network the factory firmware used. Without one, or when
+that network is gone, it opens the hotspot **FP2 Setup**: join it, and the captive portal asks for the
+network ([onboarding.md](onboarding.md)). The unit is then `fp2-XXXXXX.local` (the last six MAC digits).
 
-When asked for the encryption key, use `api_encryption_key` from
-`firmware/secrets.yaml`. Allow the device to perform Home Assistant actions in the integration’s options;
-the live target map needs this.
+Home Assistant discovers it; adding it stores a new API encryption key on the unit. Allow the device to
+perform Home Assistant actions (the live target map needs it), then set up [the cards](home-assistant.md).
+Disconnect the adapter, power the FP2 from USB alone, check it comes back online, close the case. The
+zone editor also needs the optional radar helper ([radar.md](radar.md#first-install)).
 
-Follow [the card setup guide](home-assistant.md) to add the map and zone editor.
-Check that presence changes when you move in front of the sensor.
+## Updates
 
-## 8. Close the case
+The **Firmware release** update entity offers each new release and installs it over HTTPS (the image's MD5 comes
+from the release manifest, the server certificate is checked). The unit needs outbound HTTPS to
+`github.com` and its download hosts; on a network that blocks it, the entity shows no version and
+updates go over the native OTA. The **Radar firmware** update entity then
+offers the radar firmware it carries. Settings survive both; each release migrates them
+([onboarding.md](onboarding.md#settings-and-migrations)).
 
-Unplug both USB cables and disconnect all adapter wires. Reconnect **only the
-FP2’s USB power** and check that it comes back online in Home Assistant.
-
-Once it comes back online, close the case and mount it. Check detection again
-in its final position.
-
-## Later: update over Wi-Fi
-
-Keep the same `secrets.yaml`. From this repository’s folder, run:
-
-```sh
-make firmware
-uv run --python 3.13 --with esphome==2026.8.2 esphome upload firmware/fp2-normal.yaml --device fp2.local
-```
-
-For another unit, build with its `NAME` and add `-s name fp2-2` before `upload`, with
-`--device fp2-2.local`.
-
-This updates the ESP32. You don’t need to repeat the radar installation.
-
-## Several FP2 units
-
-Each unit needs its own device name, its own backup and its own app file. Repeat
-the steps above for every unit with these changes (`ROOM` is your name for it):
-
-1. Build it with `make firmware NAME=fp2-ROOM FRIENDLY_NAME="FP2 ROOM"`. Every build
-   writes `artifacts/fp2-esp32.bin`, so plan each unit right after its own build.
-2. Keep each unit's backup separate, and plan from that unit's own backup:
+Own builds go over the native OTA, which stays closed until the owner sets a password with the
+`set_ota_password` action. Then:
 
 ```sh
-python3 tools/install_plan.py .tools/ROOM/stock.bin --app artifacts/fp2-esp32.bin --output .tools/ROOM/install
+python3 project.py esp32 build -- --radar-recovery
+FP2_OTA_PASSWORD=... uv run --python 3.13 --with esphome==2026.8.2 esphome upload \
+  esp32/profiles/fp2-radar-recovery.yaml --device fp2-XXXXXX.local
 ```
 
-The radar tool refuses to overwrite an existing `--output` file, so give each
-unit's radar receipts their own names, such as `.tools/ROOM-radar-install.json`.
+## Restore the factory firmware
 
-Use `--device fp2-ROOM.local` for Wi-Fi updates. In the cards set `node: fp2-ROOM`,
-`entity_prefix: fp2_ROOM` and `service_prefix: fp2_ROOM`; see
-[Home Assistant](home-assistant.md) for a second editor view and `editor_path`.
+Wire the adapter as in step 1 and write the full backup back:
+
+```sh
+uv run --with esptool==5.6.0 esptool --chip esp32 --port "$FP2_PORT" --baud 115200 write-flash 0 .tools/factory.bin
+```
+
+Use only the backup of this same unit. Before the first Wi-Fi update, writing
+`.tools/install/restore-app.bin` at the same `OFFSET` is enough; after one, only the full backup
+restores the unit. This does not undo radar-chip changes ([radar.md](radar.md)).

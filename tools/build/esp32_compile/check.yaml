@@ -1,0 +1,9 @@
+# COMPILE/LINK CHECK ONLY. NEVER FLASH. All credentials are public placeholders.
+# __PROFILE__ and __BUILD_PATH__ are replaced by the check runner.
+packages:
+  product: !include __PROFILE__
+substitutions:
+  name: fp2-compile-only
+  friendly_name: NEVER FLASH - FP2 compile check
+esphome:
+  build_path: __BUILD_PATH__

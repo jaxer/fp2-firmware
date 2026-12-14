@@ -7,7 +7,7 @@ const prefix = "sensor.fp2_";
 test("all native readback grammars match the 37-observation isolated fixture", async () => {
   const rows = JSON.parse(
     readFileSync(
-      new URL("../../tests/fixtures/configuration.json", import.meta.url),
+      new URL("fixtures/configuration.json", import.meta.url),
       "utf8",
     ),
   ).results;
@@ -134,7 +134,9 @@ test("serial refresh reads all 37 native sections and write requires matching re
     client.attach(f.hass);
     void client.refreshAll().catch(() => {});
     await client.readZone(1);
-    assert.equal(f.calls.length, 38);
+    // One whole-configuration attempt (unanswered here), then 37 sections and the zone read.
+    assert.equal(f.calls.length, 39);
+    assert.equal(f.calls[0].service, "fp2_fp2_read_all_configuration");
     assert.equal(Object.keys(client.state.zones).length, 30);
     assert.equal(Object.keys(client.state.scalars).length, 4);
     assert.equal(Object.keys(client.state.specialMaps).length, 3);

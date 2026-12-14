@@ -1,0 +1,30 @@
+# Released generic image: the radar recovery profile with the embedded radar firmware, plus
+# its own update from the project's GitHub releases over HTTPS (certificate-checked, MD5 of
+# the image from the release manifest). Built by .github/workflows/release.yml.
+packages:
+  recovery: !include fp2-radar-recovery.yaml
+
+substitutions:
+  version: dev
+  manifest_url: https://github.com/jaxer/fp2-firmware/releases/latest/download/manifest.json
+
+esphome:
+  build_path: build/fp2-release
+  project:
+    name: jaxer.fp2-firmware
+    version: ${version}
+
+http_request:
+  verify_ssl: true
+  timeout: 20s
+
+ota:
+  - platform: http_request
+    id: release_ota
+
+update:
+  - platform: http_request
+    id: firmware_update
+    name: Firmware release
+    source: ${manifest_url}
+    update_interval: 6h

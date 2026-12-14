@@ -1,11 +1,48 @@
-name: Release cards
+name: Release
+# A tag vX.Y.Z builds and publishes one release: the Home Assistant cards, the radar firmware,
+# the generic ESP32 image that embeds it (no network or credentials inside; see
+# docs/onboarding.md) and the manifest the device's Firmware update entity reads.
+# Run by hand (workflow_dispatch) it builds the same files as an artifact and publishes nothing.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version for a test build (published nowhere)
+        required: true
+        default: 0.0.0-test
 permissions:
-  contents: write
+  contents: read
+env:
+  # TI C6000 code generation tools 8.3.13 (DSP compiler); tools/build/toolchains.py checks the digest.
+  TI_INSTALLER_URL: https://dr-download.ti.com/software-development/ide-configuration-compiler-or-debugger/MD-vqU2jj6ibH/8.3.13/ti_cgt_c6000_8.3.13_linux-x64_installer.bin
 jobs:
-  release:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          TAG: ${{ github.ref_name }}
+          INPUT: ${{ inputs.version }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          card=$(python3 -c "import json; print(json.load(open('ha-card/package.json'))['version'])")
+          if [ "$EVENT" = push ]; then
+            test "$TAG" = "v$card" || { echo "tag $TAG != card version $card"; exit 1; }
+            version=$card
+          else
+            version=$INPUT
+          fi
+          echo "$version" | grep -Eq '^[0-9A-Za-z.+-]{1,32}$' || { echo "bad version $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  card:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -17,19 +54,73 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: ha-card/package-lock.json
-      - name: Tag must match the card version
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          version=$(node -p "require('./ha-card/package.json').version")
-          test "$TAG" = "v$version" || { echo "tag $TAG != package.json version $version"; exit 1; }
       - name: Test and build
         run: |
           npm ci --prefix ha-card
           npm --prefix ha-card test
           npm --prefix ha-card run build
-      - name: Publish release with the card bundle
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: card
+          path: ha-card/dist/fp2-local-card.js
+          if-no-files-found: error
+
+  firmware:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - name: Host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang gcc-arm-none-eabi
+          python -m venv .tools/ci-env
+          .tools/ci-env/bin/python -m pip install uv==0.11.7 -r tools/build/requirements.txt
+          echo "$PWD/.tools/ci-env/bin" >> "$GITHUB_PATH"
+      - name: Toolchains (Arm GNU 13.3.Rel1, TI C6000 8.3.13), digest-checked
+        run: |
+          mkdir -p .tools/downloads
+          curl -fsSL --retry 3 -o .tools/downloads/ti-cgt-c6000.bin "$TI_INSTALLER_URL"
+          python project.py toolchains acquire --ti-installer .tools/downloads/ti-cgt-c6000.bin --accept-ti-license
+      - name: Host tests
+        run: python project.py test -q
+      - name: Radar firmware, generic ESP32 image, manifest
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          REPOSITORY: ${{ github.repository }}
+        run: python project.py release -- --version "$VERSION" --repository "$REPOSITORY" --output dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: firmware
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [version, card, firmware]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" ha-card/dist/fp2-local-card.js --title "Cards $TAG" --generate-notes
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          cd assets
+          sha256sum fp2-local-card.js >> SHA256SUMS
+          gh release create "$TAG" --repo "$REPOSITORY" --title "FP2 $TAG" --generate-notes \
+            fp2-local-card.js fp2-esp32.bin radar-firmware.bin manifest.json \
+            fp2-esp32.build.json radar-identity.json SHA256SUMS

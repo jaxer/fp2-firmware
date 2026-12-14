@@ -1,0 +1,6 @@
+{
+  "wifi_ssid": "FP2-COMPILE-ONLY-DO-NOT-CONNECT",
+  "wifi_password": "public-compile-fixture-never-flash",
+  "api_encryption_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "ota_password": "public-compile-fixture-never-flash"
+}

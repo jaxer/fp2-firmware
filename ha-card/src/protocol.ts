@@ -245,7 +245,7 @@ export function postureName(code: number): Posture | null {
         : null;
 }
 
-/** The remaining 0117 record fields; meanings in docs/protocol.md. */
+/** The remaining 0117 record fields. */
 export function decodeTargetMetadata(
   rawHex: string,
   language: Language = "en",

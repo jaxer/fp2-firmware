@@ -221,7 +221,7 @@ export class Fp2GlanceCard extends LitElement {
           live
             ? s.targets!.items.map((t) => {
                 const p = targetToGrid(t);
-                return svg`<g class="target" data-target-id=${t.id}><circle cx=${p.column} cy=${p.row} r=".25" fill="#04b9c1" stroke="#fff" stroke-width=".06"/><text x=${p.column + 0.32} y=${p.row + 0.12} font-size=".4" font-weight="700" fill="var(--primary-text-color)">T${t.id}</text></g>`;
+                return svg`<g class="target" data-target-id=${t.slot}><circle cx=${p.column} cy=${p.row} r=".25" fill="#04b9c1" stroke="#fff" stroke-width=".06"/><text x=${p.column + 0.32} y=${p.row + 0.12} font-size=".4" font-weight="700" fill="var(--primary-text-color)">T${t.slot}</text></g>`;
               })
             : nothing
         }</svg

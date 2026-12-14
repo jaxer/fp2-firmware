@@ -1,0 +1,23 @@
+# Explicit receive-only entity surface; selecting the radar sleep scene is separate.
+fp2:
+  sleep_vitals:
+    presence:
+      name: Sleep reported presence
+    in_bed:
+      name: Sleep in bed
+    heart_rate:
+      name: Sleep heart rate
+    respiration_rate:
+      name: Sleep respiration rate
+    heart_confidence:
+      name: Sleep heart confidence code
+    respiration_confidence:
+      name: Sleep respiration confidence code
+    raw_stage:
+      name: Sleep raw stage
+    coarse_state:
+      name: Sleep coarse state
+    heart_status:
+      name: Sleep heart validity
+    respiration_status:
+      name: Sleep respiration validity

@@ -1,19 +1,31 @@
+# Toolchains, build output, recordings and private inputs
 .tools/
 artifacts/
-firmware/.esphome/
-firmware/secrets.yaml
+
+# Per-installation ESPHome files
+esp32/profiles/.esphome/
+esp32/profiles/secrets.yaml
+*.bench.local.json
+
 ha-card/node_modules/
 ha-card/dist/
+
 __pycache__/
 *.pyc
 .venv/
 .DS_Store
 .idea/
+
+# Firmware images and captures never belong in the repository
 *.bin
 *.elf
+*.mstr
+*.rprc
 *.map
 *.dis
 *.wav
 *.mp4
 *.mkv
 *.log
+.pytest_cache/
+.ruff_cache/

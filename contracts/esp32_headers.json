@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "headers": [
+    "contracts/radar_host/monitor_protocol.h",
+    "contracts/radar_host/wire_frame.h",
+    "contracts/radar_host/wire_constants.h",
+    "contracts/radar_host/normal_attributes.h",
+    "contracts/release/radar_install_wire.h",
+    "contracts/release/radar_release_wire.h",
+    "contracts/release/radar_readback_wire.h",
+    "contracts/release/radar_retire_wire.h"
+  ]
+}

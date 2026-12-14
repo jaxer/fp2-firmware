@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "fp2-bench",
+  "host": "PLACEHOLDER_DEVICE_HOST",
+  "serial": "/dev/PLACEHOLDER_SERPROG_DEVICE",
+  "secrets_file": "PLACEHOLDER_SECRETS_FILE",
+  "flash_chip": "W25Q64JV-.Q",
+  "known_good": "repo:.tools/private-inputs/known-good.bin",
+  "known_good_sha256": "dc929d99389acf853f226e8d42c4e285c5f8d8b5a8d64bcc059e4c85c053315a",
+  "vendor_bundle": "repo:.tools/private-inputs/vendor.bundle",
+  "adopt_image": "repo:.tools/private-inputs/capture-c775885.bin",
+  "adopt_image_sha256": "be8237392ccb478dc846b3544f7ce9b42bbba6919dd144145923a3fc7c42b818",
+  "adopt_revision": "c775885",
+  "recover_before_upload": true,
+  "previous_generation": 0,
+  "next_generation": 1
+}

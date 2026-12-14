@@ -1,128 +1,89 @@
-# Home Assistant cards
+# Home Assistant
 
-One JavaScript module provides a full editor and a compact dashboard map.
-Both use HA's authenticated ESPHome connection; no backend integration, token
-in the bundle or MQTT broker is required.
+## Entities and events
 
-## Install
+Entity IDs assume node `fp2`; a unit named `fp2-2` gives `fp2_2`, the default `fp2-XXXXXX` gives
+`fp2_xxxxxx` ([onboarding.md](onboarding.md)). Native ESPHome integration; no MQTT or cloud.
 
-Recommended: install from HACS / the Marketplace. Open
-[the repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=jaxer&repository=fp2-firmware&category=plugin)
-(or add `jaxer/fp2-firmware` as a custom repository of type **Dashboard**) and
-download it. HACS registers the resource and offers updates for each release;
-reload the browser after updating. The loaded version is printed in the browser
-console as `FP2 local cards <version>`.
+- `binary_sensor.fp2_room_presence`, `binary_sensor.fp2_native_zone_N_occupancy` (N = 1–30, unknown
+  until the radar reports that zone), `binary_sensor.fp2_radar_traffic`, `sensor.fp2_radar_target_count`,
+  `sensor.fp2_illuminance`, `light.fp2_board_rgb`.
+- `event.fp2_board_button_gestures`: `single_click`, `double_click`, `triple_click`, `five_clicks`,
+  `ten_clicks`, `long_hold`, `boot_double_click`.
+- Diagnostic entities are disabled by default. Sleep entities exist only in builds that include
+  `esp32/profiles/fp2-sleep-interface.yaml` (such as the radar recovery profile); a rate is unknown
+  when unconfirmed or stale for 20 s. Not a medical device.
+- `update.fp2_radar_firmware` (radar recovery image built with `--radar-firmware` only): the radar's
+  software version against the firmware embedded in the ESP32 image; Install writes it to the radar
+  ([radar.md](radar.md#update-over-wi-fi)). `sensor.fp2_radar_firmware_state` shows the outcome.
+- Live targets arrive as the event `esphome.fp2_targets` (`node`, `source`, `sequence`, `count`,
+  `payload_hex`), not as entities. The integration option "allow the device to perform Home Assistant
+  actions" must be on.
 
-Manual install from source:
+## Actions
 
-```sh
-npm ci --prefix ha-card
-npm --prefix ha-card test
-npm --prefix ha-card run build
-```
+Called as `esphome.<node>_<action>`, e.g. `esphome.fp2_fp2_zone_mask`. IDs are decimal. A mask is 80
+hex characters: 20 rows × 16 columns, one bit per cell.
 
-Copy `ha-card/dist/fp2-local-card.js` to
-`/config/www/fp2-firmware/fp2-local-card.js`. Add a JavaScript module resource:
-`/local/fp2-firmware/fp2-local-card.js?v=1`. Change the version query after updates.
+| Action | Fields |
+| --- | --- |
+| `fp2_zone_mask` | `zone_id` 1–30, `mask_hex`. An all-zero mask deletes the zone |
+| `fp2_special_map` | `attribute_id` 263 (boundaries/exclusions), 265 (entrances/exits) or 272 (interference sources), `mask_hex` |
+| `fp2_scalar` | `attribute_id` 262 (proximity, 0–2), 273 (sensitivity, 0–3), 290 (coordinate rotation, 0–2) or 368 (room placement, 0–3), `value` |
+| `fp2_zone_property` | `attribute_id` 337 (sensitivity, 1–3), 338 (type, 0–39) or 339 (close/away events, 0/1), `zone_id`, `value` |
+| `fp2_start_learning` | `attribute_id` 275 (background) or 336 (automatic edge) |
+| `fp2_read_configuration` | `attribute_id`, `zone_id`; returns a response. Both 0 returns ESP32-side status only |
+| `fp2_read_all_configuration` | Radar 1001+: every zone, scalar and mask in one request; returns `payload_hex` (layout in `contracts/release/radar_readback_wire.h`) |
 
-### Releasing
+One command is queued at a time; a busy or invalid request is rejected, not retried. An
+acknowledgement means receipt, not that the radar applied or saved it: read back. On radar firmware
+1001 and later the card reads the whole configuration in one request, and the ESP32 reads each
+zone's occupancy at startup the same way; factory applications are read item by item.
 
-Set `version` in `ha-card/package.json` and `ha-card/package-lock.json`, merge,
-then push a matching tag, e.g. `git tag v0.2.0 && git push origin v0.2.0`. The
-*Release cards* workflow tests, builds and publishes `fp2-local-card.js` as the
-release asset that HACS downloads.
+## Cards
 
-## Shared configuration cache
+Install from HACS (badge in the [README](../README.md): custom **Dashboard** repository
+`jaxer/fp2-firmware`). Reload the browser after an update; the console prints
+`FP2 local cards <version>`.
 
-Create an empty **storage-mode** dashboard with URL `fp2-cache`; hide it from the
-sidebar if desired. Both cards store/load configuration observations through
-HA's supported Lovelace WebSocket API. Administrators can refresh/save; the compact
-card only reads. The dashboard must exist before the first cache save.
+From source: `python3 project.py card install`, `python3 project.py card build`, copy
+`ha-card/dist/fp2-local-card.js` to `/config/www/fp2-firmware/` and add the module resource
+`/local/fp2-firmware/fp2-local-card.js?v=1` (bump `v=` per update).
 
-For a second unit built with `NAME=fp2-2`, add another card with `node: fp2-2`,
-`entity_prefix: fp2_2` and `service_prefix: fp2_2`; each node keeps its own cache entry.
-Point the second glance card's **Configure** link at its own editor with
-`editor_path` (default `/fp2-local/control`), e.g. `editor_path: /fp2-local/control-2`.
+Create an empty storage-mode dashboard with URL `fp2-cache` first: both cards cache the radar
+configuration there. Admins can refresh and save; the compact card only reads.
 
 ```yaml
-# Full editor, preferably in its own panel dashboard:
-type: custom:fp2-local-card
-title: FP2 configuration
+type: custom:fp2-local-card      # full editor; best in its own panel dashboard
 node: fp2
 entity_prefix: fp2
 service_prefix: fp2
 cache_dashboard: fp2-cache
 ```
 
-```yaml
-# Add to an ordinary dashboard:
-type: custom:fp2-glance-card
-title: Presence
-node: fp2
-entity_prefix: fp2
-cache_dashboard: fp2-cache
-```
+The compact map is `type: custom:fp2-glance-card` with the same keys except `service_prefix`. Shown
+values are defaults. Optional: `title`, `language` (`en`/`ru`), `read_only`, and on the compact card
+`editor_path` (default `/fp2-local/control`). If entity IDs differ, set `entity_prefix` to the part
+before `_room_presence`. `node` must equal the `node` field of the target event.
 
-Names above assume the supplied `fp2` device configuration and a new HA
-installation. If HA assigned different entity IDs, set `entity_prefix` to the
-shared prefix before `_room_presence` / `_native_zone_1_occupancy`. `service_prefix`
-is the node's ESPHome action prefix; inspect the available `fp2_read_configuration`
-action in Developer Tools. `node` must match the target event's `node` field.
+## Posture
 
-Enable the ESPHome integration's permission for device-initiated HA actions so
-`esphome.fp2_targets` events reach the cards. No high-rate sensor per target is
-created. Raw target events may still be recorded by HA; disabled diagnostic
-entities alone do not suppress event history.
+Posture comes from the factory radar's sitting/standing classifier, which runs only with
+`enable_posture_reports: true` (on in `esp32/profiles/fp2-base.yaml`; needs `enable_target_reports`);
+otherwise every target reads standing. A `posture:` entry under a native zone adds the text sensor
+`Native zone N posture` (disabled by default): `empty`, `standing` if any track in the zone stands,
+else `sitting`, `unknown` while occupied without a classified track. Where zones overlap only the
+lowest zone ID gets a posture. Sitting often flips back to standing; treat it as a hint.
 
-The target panel shows each track's slot, position in cm, speed, status, posture
-and radar zone ([field meanings](protocol.md#target-records-and-freshness)).
-Posture comes from the radar's own sitting/standing classifier, which runs only
-after the component writes 0157; `enable_posture_reports: true` (on in
-`firmware/fp2-base.yaml`, needs `enable_target_reports`) does that after every
-0112 enable. Without it every target reads standing. A `posture:` entry
-under a native zone adds its text sensor (`Native zone N posture`, disabled by
-default): `empty` while the zone is unoccupied, `standing` if any track in it
-stands, otherwise `sitting`, and `unknown` while the zone is occupied without a
-fresh classified track inside it. It follows the radar's own zone assignment of
-each track, so where zones overlap only the lowest zone ID has a posture. The `last_report` sensor
-names decoded 0103, 0115 and 0154 codes, for example `id=0x0115 type=0x01
-value=513 (zone 2 enter)`.
+## Editing zones
 
-## Workflow
+1. Choose **Refresh from radar** once (about a minute); later openings use the cache. Refresh again
+   after changes made elsewhere.
+2. Select a zone, edit, apply. The edit counts only after matching read-back.
+3. Fan or curtain: draw the smallest useful interference-source map over it. Background learning:
+   clear the room of people and pets, leave the nuisance running, start, wait for the completion
+   status. It is never started or retried automatically.
 
-Open the editor and choose **Refresh from radar** once. Thirty zone records,
-three special maps and four scalar settings take roughly a minute. Later openings
-load the cached configuration immediately. External configuration changes need
-an explicit refresh; cached values are labelled as such.
-
-Select a zone, edit its mask/properties and apply explicitly. Drafts can be
-cancelled or undone. Success requires fresh matching readback, not just an ACK.
-Special maps cover boundaries/exclusions, entries/exits and interference sources.
-Learning has explicit prerequisites; it is never started automatically. Individual
-false-target deletion is intentionally unavailable because its vendor handler has
-an unsafe path. See [protocol](protocol.md).
-
-Live targets and native occupancy remain live; cache data cannot make a stale
-track fresh. Track IDs are not person identities, grid cells are not metres and
-SNR is not a confidence percentage.
-
-## Language
-
-Both cards follow the Home Assistant language. English is the fallback; Russian
-is also included. Set `language: en` or `language: ru` to override per card.
-Device-provided names and raw protocol/status values remain intact. Firmware
-entity names are English and can be renamed through HA's entity registry.
-
-## Updates and history
-
-Diagnostic/setup entities are disabled by default. Optional diagnostics update
-on a slower schedule; illuminance is filtered. Native occupancy and target events
-are forwarded immediately. Do not add a general debounce to occupancy merely to
-reduce recorder traffic. This project does not install recorder exclusions or
-change retention policy.
-
-## Interface preview
-
-![English configuration editor](images/editor.png)
-
-*Isolated demonstration using synthetic zones and a target; not a live household capture.*
+Read-back needs the radar helper and the factory normal application ([radar.md](radar.md)). Deleting
+individual false targets is not offered. Track IDs are not person identities and a cached
+configuration is not live state.

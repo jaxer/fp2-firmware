@@ -1,0 +1,2 @@
+# Explicit-device transport only; offline build/test commands do not import it.
+aioesphomeapi==46.34.0

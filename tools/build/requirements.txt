@@ -1,0 +1,5 @@
+# Host tools used for the fixed build-driver baseline. Install in a local venv.
+numpy==2.4.3
+pytest==9.0.3
+# Child processes use this same interpreter, never a device or a resolver cache.
+unicorn==2.1.4

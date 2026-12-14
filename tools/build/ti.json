@@ -1,0 +1,260 @@
+{
+  "normal": {
+    "cold": [
+      "dss_app.c",
+      "dss_cfar.c",
+      "dss_steering.c",
+      "dss_workspace.c",
+      "dss_frame.c",
+      "dss_control.c",
+      "dss_adc.c",
+      "dss_runtime.c"
+    ],
+    "hot": [
+      "dss_range.c",
+      "dss_angle.c",
+      "dss_cube.c",
+      "dss_doppler.c",
+      "dss_direction.c"
+    ],
+    "flags": [],
+    "common": [
+      "mailbox.c",
+      "mailbox_port.c",
+      "dss_points.c",
+      "radar_antenna.c",
+      "dss_start_ti.asm"
+    ],
+    "link": [
+      "dss_app.c",
+      "mailbox.c",
+      "mailbox_port.c",
+      "dss_points.c",
+      "dss_cfar.c",
+      "dss_steering.c",
+      "dss_workspace.c",
+      "dss_frame.c",
+      "dss_control.c",
+      "dss_adc.c",
+      "radar_antenna.c",
+      "dss_runtime.c",
+      "dss_start_ti.asm",
+      "dss_range.c",
+      "dss_angle.c",
+      "dss_cube.c",
+      "dss_doppler.c",
+      "dss_direction.c"
+    ],
+    "layout": "radar/platform/iwr6843/dss/dss_ti.cmd",
+    "compile_flags": [
+      "-mv6740",
+      "--abi=eabi",
+      "--c99",
+      "--gcc",
+      "-O3",
+      "--gen_func_subsections=on",
+      "-I.",
+      "-I/ti/include",
+      "--obj_directory={out}"
+    ],
+    "link_flags": [
+      "-mv6740",
+      "--abi=eabi",
+      "-z"
+    ],
+    "libraries": [
+      "-l",
+      "/ti/lib/rts6740_elf.lib"
+    ]
+  },
+  "fall": {
+    "cold": [
+      "dss_app.c",
+      "dss_control.c",
+      "dss_adc.c",
+      "dss_fall_frame.c"
+    ],
+    "hot": [
+      "dss_range.c",
+      "dss_angle.c",
+      "dss_cube.c",
+      "dss_doppler.c",
+      "dss_direction.c",
+      "dss_fall_angle.c",
+      "dss_fall_cfar.c",
+      "dss_fall_conv.c",
+      "dss_fall_doppler.c",
+      "dss_fall_fft.c",
+      "dss_fall_input.c",
+      "dss_fall_motion.c",
+      "dss_fall_network.c",
+      "dss_fall_points.c",
+      "dss_fall_presence.c",
+      "dss_fall_score.c",
+      "dss_fall_static.c",
+      "dss_fall_steering.c",
+      "dss_fall_tensor.c",
+      "dss_fall_twiddle.c",
+      "dss_fall_window.c"
+    ],
+    "flags": [
+      "-DFP2_RADAR_FALL_APP"
+    ],
+    "common": [
+      "mailbox.c",
+      "mailbox_port.c",
+      "dss_points.c",
+      "radar_antenna.c",
+      "dss_start_ti.asm"
+    ],
+    "link": [
+      "mailbox.c",
+      "mailbox_port.c",
+      "dss_points.c",
+      "radar_antenna.c",
+      "dss_start_ti.asm",
+      "dss_app.c",
+      "dss_control.c",
+      "dss_adc.c",
+      "dss_fall_frame.c",
+      "dss_range.c",
+      "dss_angle.c",
+      "dss_cube.c",
+      "dss_doppler.c",
+      "dss_direction.c",
+      "dss_fall_angle.c",
+      "dss_fall_cfar.c",
+      "dss_fall_conv.c",
+      "dss_fall_doppler.c",
+      "dss_fall_fft.c",
+      "dss_fall_input.c",
+      "dss_fall_motion.c",
+      "dss_fall_network.c",
+      "dss_fall_points.c",
+      "dss_fall_presence.c",
+      "dss_fall_score.c",
+      "dss_fall_static.c",
+      "dss_fall_steering.c",
+      "dss_fall_tensor.c",
+      "dss_fall_twiddle.c",
+      "dss_fall_window.c"
+    ],
+    "layout": "radar/platform/iwr6843/dss/dss_ti.cmd",
+    "compile_flags": [
+      "-mv6740",
+      "--abi=eabi",
+      "--c99",
+      "--gcc",
+      "-O3",
+      "--gen_func_subsections=on",
+      "-I.",
+      "-I/ti/include",
+      "--obj_directory={out}"
+    ],
+    "link_flags": [
+      "-mv6740",
+      "--abi=eabi",
+      "-z"
+    ],
+    "libraries": [
+      "-l",
+      "/ti/lib/rts6740_elf.lib"
+    ]
+  },
+  "sleep": {
+    "cold": [
+      "dss_sleep_app.c",
+      "sleep_dpm.c",
+      "dss_sleep_cloud.c",
+      "dss_sleep_points.c",
+      "dss_sleep_result.c",
+      "dss_steering.c",
+      "dss_cfar.c",
+      "dss_fall_angle.c"
+    ],
+    "hot": [
+      "dss_range.c",
+      "dss_angle.c",
+      "dss_cube.c",
+      "dss_doppler.c",
+      "dss_direction.c",
+      "dss_sleep_capon.c",
+      "dss_sleep_filter.c",
+      "dss_sleep_fine.c",
+      "dss_sleep_history.c",
+      "dss_sleep_peaks.c",
+      "dss_sleep_phase.c",
+      "dss_sleep_range.c",
+      "dss_sleep_rate.c",
+      "dss_sleep_signal.c",
+      "dss_sleep_spectrum.c",
+      "dss_sleep_vital_log.c",
+      "dss_sleep_vitals.c",
+      "dss_sleep_waveform.c"
+    ],
+    "flags": [
+      "-DFP2_RADAR_SLEEP_APP"
+    ],
+    "common": [
+      "mailbox.c",
+      "mailbox_port.c",
+      "dss_points.c",
+      "radar_antenna.c",
+      "dss_start_ti.asm"
+    ],
+    "link": [
+      "mailbox.c",
+      "mailbox_port.c",
+      "dss_points.c",
+      "radar_antenna.c",
+      "dss_start_ti.asm",
+      "dss_sleep_app.c",
+      "sleep_dpm.c",
+      "dss_sleep_cloud.c",
+      "dss_sleep_points.c",
+      "dss_sleep_result.c",
+      "dss_steering.c",
+      "dss_cfar.c",
+      "dss_fall_angle.c",
+      "dss_range.c",
+      "dss_angle.c",
+      "dss_cube.c",
+      "dss_doppler.c",
+      "dss_direction.c",
+      "dss_sleep_capon.c",
+      "dss_sleep_filter.c",
+      "dss_sleep_fine.c",
+      "dss_sleep_history.c",
+      "dss_sleep_peaks.c",
+      "dss_sleep_phase.c",
+      "dss_sleep_range.c",
+      "dss_sleep_rate.c",
+      "dss_sleep_signal.c",
+      "dss_sleep_spectrum.c",
+      "dss_sleep_vital_log.c",
+      "dss_sleep_vitals.c",
+      "dss_sleep_waveform.c"
+    ],
+    "layout": "radar/platform/iwr6843/dss/dss_sleep_ti.cmd",
+    "compile_flags": [
+      "-mv6740",
+      "--abi=eabi",
+      "--c99",
+      "--gcc",
+      "-O3",
+      "--gen_func_subsections=on",
+      "-I.",
+      "-I/ti/include",
+      "--obj_directory={out}"
+    ],
+    "link_flags": [
+      "-mv6740",
+      "--abi=eabi",
+      "-z"
+    ],
+    "libraries": [
+      "-l",
+      "/ti/lib/rts6740_elf.lib"
+    ]
+  }
+}

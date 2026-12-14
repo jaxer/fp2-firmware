@@ -1,0 +1,125 @@
+# Shared base: Wi-Fi, API, OTA, UART and logging. The image is generic: Wi-Fi, the API
+# key, the node name and the OTA password live in the onboarding settings store, not here.
+substitutions:
+  # Seeds for an image that replaces an older credential-baked build (build_firmware.py --seed).
+  name: fp2
+  friendly_name: FP2
+  seed_file: ""
+  compile_jobs: "4"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  build_path: build/fp2-base
+  compile_process_limit: ${compile_jobs}
+
+esp32:
+  board: esp32-solo1
+  flash_size: 16MB
+  partitions: factory-partitions.csv
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_FREERTOS_UNICORE: "y"
+      CONFIG_ESP_SYSTEM_SINGLE_CORE_MODE: "y"
+      CONFIG_ESP_PHY_CALIBRATION_AND_DATA_STORAGE: "n"
+    advanced:
+      ignore_efuse_mac_crc: true
+      ignore_efuse_custom_mac: true
+      disable_debug_stubs: true
+
+logger:
+  baud_rate: 0
+  level: INFO
+
+# No network in the image: the stored one (captive portal, factory firmware or seed), else the
+# open "FP2 Setup" hotspot with the captive portal, also after a minute without the network.
+wifi:
+  power_save_mode: none
+  reboot_timeout: 0s
+  ap:
+    ssid: FP2 Setup
+
+captive_portal:
+
+# Home Assistant provisions the encryption key when it adopts the device; it is stored.
+api:
+  encryption: {}
+  reboot_timeout: 0s
+  actions:
+    - action: set_device_name
+      variables:
+        name: string
+        friendly_name: string
+      then:
+        - lambda: |-
+            if (!id(onboarding).set_device_name(name, friendly_name))
+              ESP_LOGW("fp2", "Device name rejected");
+    - action: set_ota_password
+      variables:
+        password: string
+      then:
+        - lambda: |-
+            if (!id(onboarding).set_ota_password(password))
+              ESP_LOGW("fp2", "OTA password rejected");
+    - action: forget_wifi
+      then:
+        - lambda: id(onboarding).forget_wifi();
+
+fp2_onboarding:
+  id: onboarding
+  status:
+    name: Onboarding
+  seed_file: ${seed_file}
+  seed_name: ${name}
+  seed_friendly_name: ${friendly_name}
+
+i2c:
+  id: orientation_bus
+  sda: GPIO33
+  scl: GPIO32
+  frequency: 400kHz
+  timeout: 13ms
+  scan: false
+
+uart:
+  id: radar_rx
+  rx_pin: GPIO18
+  tx_pin: GPIO19
+  baud_rate: 921600
+  rx_buffer_size: 4096
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [fp2, fp2_onboarding]
+
+fp2:
+  id: radar
+  uart_id: radar_rx
+  allow_tx: true
+  allow_configuration: true
+  light_i2c_id: orientation_bus
+  illuminance:
+    name: Illuminance
+    internal: true
+  enable_target_reports: true
+  enable_posture_reports: true
+  enable_orientation: true
+  orientation_native_i2c: true
+  orientation_i2c_id: orientation_bus
+  query_interval: 1s
+  stale_timeout: 5s
+  presence:
+    name: Room presence
+  received_valid_frames:
+    name: Valid radar frames
+  rejected_frames:
+    name: Rejected radar frames
+  bytes_received:
+    name: Radar bytes received
+  last_report:
+    name: Last radar report
+  radar_traffic:
+    name: Radar traffic

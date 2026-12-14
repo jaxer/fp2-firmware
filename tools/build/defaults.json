@@ -1,0 +1,79 @@
+{
+  "mss/normal": {
+    "cflags": [
+      "-O2"
+    ],
+    "entry": "radar/apps/normal/mss_app.c",
+    "extra": []
+  },
+  "mss/fall": {
+    "cflags": [
+      "-O2",
+      "-DFP2_RADAR_FALL_APP"
+    ],
+    "entry": "radar/apps/normal/mss_app.c",
+    "extra": []
+  },
+  "mss/sleep": {
+    "cflags": [
+      "-O2",
+      "-DFP2_RADAR_SLEEP_APP",
+      "-DGTRACK_3D",
+      "-I{gtrack}"
+    ],
+    "entry": "radar/apps/normal/mss_app.c",
+    "extra": [
+      "radar/perception/zones/mss_sleep_scene.c",
+      "radar/perception/tracking/mss_sleep_gtrack.c",
+      "radar/platform/iwr6843/mss/mss_sleep_sensor.c",
+      "radar/platform/iwr6843/mss/mss_sleep_dpm_config.c",
+      "radar/apps/sleep/sleep_dpm.c",
+      "radar/platform/iwr6843/common/dss_sleep_result.c",
+      "{out}/gtrack.o"
+    ]
+  },
+  "dss-gcc/normal": {
+    "cflags": [
+      "-O2"
+    ],
+    "entry": "radar/apps/normal/dss_app.c",
+    "extra": []
+  },
+  "dss-gcc/fall": {
+    "cflags": [
+      "-O2",
+      "-DFP2_RADAR_FALL_APP"
+    ],
+    "entry": "radar/apps/normal/dss_app.c",
+    "extra": []
+  },
+  "dss-gcc/sleep": {
+    "cflags": [
+      "-O3",
+      "-DFP2_RADAR_SLEEP_APP"
+    ],
+    "entry": "radar/apps/sleep/dss_sleep_app.c",
+    "extra": [
+      "radar/apps/sleep/dss_sleep_cloud.c",
+      "radar/dsp/capon/dss_sleep_fine.c",
+      "radar/apps/sleep/dss_sleep_points.c",
+      "radar/apps/sleep/sleep_dpm.c",
+      "radar/platform/iwr6843/dss/dss_runtime.c"
+    ]
+  },
+  "dss-emulation": {
+    "cflags": [
+      "-Os",
+      "-fno-modulo-sched",
+      "-fno-schedule-insns",
+      "-fno-schedule-insns2"
+    ],
+    "gcc_source": "gcc-15.2.0",
+    "runtime": "libgcc/config/c6x/lib1funcs.S",
+    "runtime_sha256": "523bcb5094a4e2de6eaf9a0c512467ed681cc8f13e2f5ef33af8ad5870265be3",
+    "runtime_defines": [
+      "L_push_rts",
+      "L_pop_rts"
+    ]
+  }
+}

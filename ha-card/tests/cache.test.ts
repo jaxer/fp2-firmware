@@ -6,7 +6,7 @@ import { Fp2Client } from "../src/client.ts";
 function recorded() {
   const rows = JSON.parse(
     readFileSync(
-      new URL("../../tests/fixtures/configuration.json", import.meta.url),
+      new URL("fixtures/configuration.json", import.meta.url),
       "utf8",
     ),
   ).results;

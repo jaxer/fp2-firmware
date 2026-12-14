@@ -29,7 +29,7 @@ test("native MSB-first mask and bounded rectangle", () => {
 test("isolated target event decodes exactly", () => {
   const receipt = JSON.parse(
     readFileSync(
-      new URL("../../tests/fixtures/targets.json", import.meta.url),
+      new URL("fixtures/targets.json", import.meta.url),
       "utf8",
     ),
   );
@@ -58,7 +58,7 @@ test("target decoder rejects otherwise consistent oversized reports", () => {
 test("target metadata names the 0117 fields", () => {
   const receipt = JSON.parse(
     readFileSync(
-      new URL("../../tests/fixtures/targets.json", import.meta.url),
+      new URL("fixtures/targets.json", import.meta.url),
       "utf8",
     ),
   );

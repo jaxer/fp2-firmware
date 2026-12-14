@@ -1,0 +1,129 @@
+# Bench and recovery profile: the normal profile plus radar firmware upload, trial and reset actions.
+packages:
+  normal: !include fp2-normal.yaml
+  sleep_interface: !include fp2-sleep-interface.yaml
+
+esphome:
+  build_path: build/fp2-radar-recovery
+
+# Path of a radar-firmware.bin to embed (tools/build/build_firmware.py --radar-firmware).
+# Empty: the image carries no radar firmware and the update entity is absent.
+substitutions:
+  radar_firmware: ""
+
+fp2:
+  id: radar
+  radar_recovery: true
+  radar_firmware: ${radar_firmware}
+  radar_upload_result:
+    name: Radar upload result
+
+api:
+  actions:
+    - action: open_radar_recovery
+      variables:
+        ticket: int
+      then:
+        - lambda: |-
+            if (!id(radar).open_radar_recovery(ticket))
+              ESP_LOGW("fp2", "Radar recovery request rejected");
+    # Installs the embedded radar firmware, same as pressing Install on "Radar firmware".
+    - action: install_radar_firmware
+      then:
+        - lambda: |-
+            #ifdef USE_FP2_RADAR_FIRMWARE
+            if (!id(radar).install_radar_firmware())
+              ESP_LOGW("fp2", "Radar firmware install request rejected");
+            #else
+            ESP_LOGW("fp2", "This image carries no radar firmware");
+            #endif
+    # Radar 1001+: erase our release bank headers and reset into the factory application.
+    # Install on "Radar firmware" brings this firmware back.
+    - action: use_factory_radar_firmware
+      supports_response: optional
+      then:
+        - lambda: |-
+            #ifdef USE_FP2_RADAR_FIRMWARE
+            if (!id(radar).use_factory_radar_firmware())
+              ESP_LOGW("fp2", "Return to factory radar firmware rejected: needs radar 1001+ and no command in progress");
+            #endif
+        - wait_until:
+            condition:
+              lambda: |-
+                #ifdef USE_FP2_RADAR_FIRMWARE
+                return id(radar).factory_radar_state() != "requested";
+                #else
+                return true;
+                #endif
+            timeout: 5s
+        - api.respond:
+            data: !lambda |-
+              #ifdef USE_FP2_RADAR_FIRMWARE
+              root["state"] = id(radar).factory_radar_state();
+              #else
+              root["state"] = "no_radar_firmware";
+              #endif
+    - action: upload_radar_release
+      variables:
+        payload_hex: string
+      then:
+        - lambda: |-
+            if (!id(radar).upload_radar_release(payload_hex))
+              ESP_LOGW("fp2", "Radar upload request rejected");
+    - action: start_radar_trial
+      variables:
+        generation: int
+        previous_generation: int
+      then:
+        - lambda: |-
+            if (!id(radar).start_radar_trial(generation, previous_generation))
+              ESP_LOGW("fp2", "Radar trial request rejected");
+    # Bench scene selection can write settings/reset; never called automatically.
+    - action: configure_sleep_desk
+      variables:
+        enabled: int
+      then:
+        - lambda: |-
+            if (!id(radar).configure_sleep_desk(enabled))
+              ESP_LOGW("fp2", "Sleep desk request rejected");
+    - action: request_sleep_setting
+      variables:
+        attribute: int
+      then:
+        - lambda: |-
+            if (!id(radar).request_sleep_setting(attribute))
+              ESP_LOGW("fp2", "Sleep setting request rejected");
+    - action: request_radar_scene
+      variables:
+        scene: int
+      then:
+        - lambda: |-
+            if (!id(radar).request_radar_scene(scene))
+              ESP_LOGW("fp2", "Radar scene request rejected");
+    - action: request_radar_release_status
+      variables:
+        generation: int
+        ticket: int
+      then:
+        - lambda: |-
+            if (!id(radar).request_radar_release_status(generation, ticket))
+              ESP_LOGW("fp2", "Radar status request rejected");
+    - action: reset_radar
+      then:
+        - lambda: |-
+            if (!id(radar).reset_radar())
+              ESP_LOGW("fp2", "Radar reset request failed");
+    - action: hold_radar_reset
+      variables:
+        hold: bool
+      then:
+        - lambda: |-
+            if (!id(radar).hold_radar_reset(hold))
+              ESP_LOGW("fp2", "Radar reset hold request failed");
+    - action: mute_radar_tx
+      variables:
+        mute: bool
+      then:
+        - lambda: |-
+            id(radar).set_allow_tx(!mute);
+            ESP_LOGI("fp2", "Radar TX %s", mute ? "muted" : "allowed");

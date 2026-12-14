@@ -1,0 +1,1222 @@
+[
+  {
+    "name": "monitor_protocol.h",
+    "path": "contracts/radar_host/monitor_protocol.h",
+    "scope": "contract"
+  },
+  {
+    "name": "radar_install_wire.h",
+    "path": "contracts/release/radar_install_wire.h",
+    "scope": "contract"
+  },
+  {
+    "name": "radar_release_wire.h",
+    "path": "contracts/release/radar_release_wire.h",
+    "scope": "contract"
+  },
+  {
+    "name": "radar_readback_wire.h",
+    "path": "contracts/release/radar_readback_wire.h",
+    "scope": "contract"
+  },
+  {
+    "name": "radar_retire_wire.h",
+    "path": "contracts/release/radar_retire_wire.h",
+    "scope": "contract"
+  },
+  {
+    "name": "wire_frame.h",
+    "path": "contracts/radar_host/wire_frame.h",
+    "scope": "contract"
+  },
+  {
+    "name": "dss_control.h",
+    "path": "contracts/radar_ipc/dss_control.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_sleep_points.h",
+    "path": "contracts/radar_ipc/radar_sleep_points.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_sleep_result_buffers.h",
+    "path": "contracts/radar_ipc/radar_sleep_result_buffers.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_sleep_runtime.h",
+    "path": "contracts/radar_ipc/radar_sleep_runtime.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_sleep_vitals.h",
+    "path": "contracts/radar_ipc/radar_sleep_vitals.h",
+    "scope": "radar"
+  },
+  {
+    "name": "sleep_dpm.h",
+    "path": "contracts/radar_ipc/sleep_dpm.h",
+    "scope": "radar"
+  },
+  {
+    "name": "receipt.ld",
+    "path": "loader/platform/iwr6843/receipt.ld",
+    "scope": "loader"
+  },
+  {
+    "name": "release.c",
+    "path": "loader/core/release.c",
+    "scope": "loader"
+  },
+  {
+    "name": "release.h",
+    "path": "loader/core/release.h",
+    "scope": "loader"
+  },
+  {
+    "name": "release_install.c",
+    "path": "loader/core/release_install.c",
+    "scope": "loader"
+  },
+  {
+    "name": "release_install.h",
+    "path": "loader/core/release_install.h",
+    "scope": "loader"
+  },
+  {
+    "name": "stage.c",
+    "path": "loader/core/stage.c",
+    "scope": "loader"
+  },
+  {
+    "name": "stage.h",
+    "path": "loader/core/stage.h",
+    "scope": "loader"
+  },
+  {
+    "name": "stage.ld",
+    "path": "loader/platform/iwr6843/stage.ld",
+    "scope": "loader"
+  },
+  {
+    "name": "stage_recovery.c",
+    "path": "loader/platform/iwr6843/stage_recovery.c",
+    "scope": "loader"
+  },
+  {
+    "name": "stage_recovery.h",
+    "path": "loader/platform/iwr6843/stage_recovery.h",
+    "scope": "loader"
+  },
+  {
+    "name": "stage_start.S",
+    "path": "loader/platform/iwr6843/stage_start.S",
+    "scope": "loader"
+  },
+  {
+    "name": "stage_target.c",
+    "path": "loader/platform/iwr6843/stage_target.c",
+    "scope": "loader"
+  },
+  {
+    "name": "dss.ld",
+    "path": "radar/platform/iwr6843/dss/dss.ld",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_adc.c",
+    "path": "radar/platform/iwr6843/dss/dss_adc.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_adc.h",
+    "path": "radar/platform/iwr6843/dss/dss_adc.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_runtime.c",
+    "path": "radar/platform/iwr6843/dss/dss_runtime.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_ti.cmd",
+    "path": "radar/platform/iwr6843/dss/dss_sleep_ti.cmd",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_start.S",
+    "path": "radar/platform/iwr6843/dss/dss_start.S",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_start_ti.asm",
+    "path": "radar/platform/iwr6843/dss/dss_start_ti.asm",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_ti.cmd",
+    "path": "radar/platform/iwr6843/dss/dss_ti.cmd",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_antenna.c",
+    "path": "radar/platform/iwr6843/common/radar_antenna.c",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_antenna.h",
+    "path": "radar/platform/iwr6843/common/radar_antenna.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_emulation.ld",
+    "path": "radar/platform/iwr6843/dss/dss_emulation.ld",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_emulation.ld",
+    "path": "radar/platform/iwr6843/dss/dss_sleep_emulation.ld",
+    "scope": "radar"
+  },
+  {
+    "name": "mailbox.c",
+    "path": "radar/platform/iwr6843/mss/mailbox.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mailbox_port.c",
+    "path": "radar/platform/iwr6843/mss/mailbox_port.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mailbox_port.h",
+    "path": "radar/platform/iwr6843/mss/mailbox_port.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss.ld",
+    "path": "radar/platform/iwr6843/mss/mss.ld",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_bss.c",
+    "path": "radar/platform/iwr6843/mss/mss_bss.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_bss.h",
+    "path": "radar/platform/iwr6843/mss/mss_bss.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_clock.h",
+    "path": "radar/platform/iwr6843/mss/mss_clock.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_flash.c",
+    "path": "radar/platform/iwr6843/mss/mss_flash.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_flash.h",
+    "path": "radar/platform/iwr6843/mss/mss_flash.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_mpu.S",
+    "path": "radar/platform/iwr6843/mss/mss_mpu.S",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_release_port.c",
+    "path": "radar/platform/iwr6843/mss/mss_release_port.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_release_port.h",
+    "path": "radar/platform/iwr6843/mss/mss_release_port.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_rf.c",
+    "path": "radar/platform/iwr6843/mss/mss_rf.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_rf.h",
+    "path": "radar/platform/iwr6843/mss/mss_rf.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_scia.c",
+    "path": "radar/platform/iwr6843/mss/mss_scia.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_scia.h",
+    "path": "radar/platform/iwr6843/mss/mss_scia.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sensor.c",
+    "path": "radar/platform/iwr6843/mss/mss_sensor.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sensor.h",
+    "path": "radar/platform/iwr6843/mss/mss_sensor.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_settings.c",
+    "path": "radar/platform/iwr6843/mss/mss_settings.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_settings.h",
+    "path": "radar/platform/iwr6843/mss/mss_settings.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_acquisition.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_acquisition.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_acquisition.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_acquisition.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_completion.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_completion.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_completion.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_completion.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_dma.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_dma.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_dma.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_dma.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_rf.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_rf.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_rf.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_rf.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_sensor.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_sensor.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_sensor.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_sensor.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_soc.c",
+    "path": "radar/platform/iwr6843/mss/mss_soc.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_soc.h",
+    "path": "radar/platform/iwr6843/mss/mss_soc.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_start.S",
+    "path": "radar/platform/iwr6843/mss/mss_start.S",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_angle.c",
+    "path": "radar/dsp/capon/dss_angle.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_angle.h",
+    "path": "radar/dsp/capon/dss_angle.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_cfar.c",
+    "path": "radar/dsp/cfar/dss_cfar.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_cfar.h",
+    "path": "radar/dsp/cfar/dss_cfar.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_cube.c",
+    "path": "radar/dsp/conditioning/dss_cube.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_cube.h",
+    "path": "radar/dsp/conditioning/dss_cube.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_direction.c",
+    "path": "radar/dsp/capon/dss_direction.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_doppler.c",
+    "path": "radar/dsp/doppler/dss_doppler.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_doppler.h",
+    "path": "radar/dsp/doppler/dss_doppler.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_math.h",
+    "path": "radar/dsp/conditioning/dss_math.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_range.c",
+    "path": "radar/dsp/range/dss_range.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_range.h",
+    "path": "radar/dsp/range/dss_range.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_steering.c",
+    "path": "radar/dsp/capon/dss_steering.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_steering.h",
+    "path": "radar/dsp/capon/dss_steering.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_app.c",
+    "path": "radar/apps/normal/dss_app.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_control.c",
+    "path": "radar/apps/normal/dss_control.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_frame.c",
+    "path": "radar/apps/normal/dss_frame.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_frame.h",
+    "path": "radar/apps/normal/dss_frame.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_points.c",
+    "path": "radar/apps/normal/dss_points.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_points.h",
+    "path": "radar/apps/normal/dss_points.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_workspace.c",
+    "path": "radar/apps/normal/dss_workspace.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_workspace.h",
+    "path": "radar/apps/normal/dss_workspace.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_angle.c",
+    "path": "radar/dsp/capon/dss_fall_angle.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_angle.h",
+    "path": "radar/dsp/capon/dss_fall_angle.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_cfar.c",
+    "path": "radar/dsp/cfar/dss_fall_cfar.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_cfar.h",
+    "path": "radar/dsp/cfar/dss_fall_cfar.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_conv.c",
+    "path": "radar/dsp/fall_network/dss_fall_conv.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_conv.h",
+    "path": "radar/dsp/fall_network/dss_fall_conv.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_doppler.c",
+    "path": "radar/dsp/doppler/dss_fall_doppler.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_doppler.h",
+    "path": "radar/dsp/doppler/dss_fall_doppler.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_fft.c",
+    "path": "radar/dsp/doppler/dss_fall_fft.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_fft.h",
+    "path": "radar/dsp/doppler/dss_fall_fft.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_input.c",
+    "path": "radar/dsp/fall_network/dss_fall_input.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_input.h",
+    "path": "radar/dsp/fall_network/dss_fall_input.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_motion.c",
+    "path": "radar/dsp/conditioning/dss_fall_motion.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_motion.h",
+    "path": "radar/dsp/conditioning/dss_fall_motion.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_network.c",
+    "path": "radar/dsp/fall_network/dss_fall_network.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_network.h",
+    "path": "radar/dsp/fall_network/dss_fall_network.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_score.c",
+    "path": "radar/dsp/fall_network/dss_fall_score.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_score.h",
+    "path": "radar/dsp/fall_network/dss_fall_score.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_static.c",
+    "path": "radar/dsp/conditioning/dss_fall_static.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_static.h",
+    "path": "radar/dsp/conditioning/dss_fall_static.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_steering.c",
+    "path": "radar/dsp/capon/dss_fall_steering.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_steering.h",
+    "path": "radar/dsp/capon/dss_fall_steering.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_tensor.c",
+    "path": "radar/dsp/fall_network/dss_fall_tensor.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_tensor.h",
+    "path": "radar/dsp/fall_network/dss_fall_tensor.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_twiddle.c",
+    "path": "radar/dsp/doppler/dss_fall_twiddle.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_twiddle.h",
+    "path": "radar/dsp/doppler/dss_fall_twiddle.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_window.c",
+    "path": "radar/dsp/doppler/dss_fall_window.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_window.h",
+    "path": "radar/dsp/doppler/dss_fall_window.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_frame.c",
+    "path": "radar/apps/fall/dss_fall_frame.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_frame.h",
+    "path": "radar/apps/fall/dss_fall_frame.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_points.c",
+    "path": "radar/apps/fall/dss_fall_points.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_points.h",
+    "path": "radar/apps/fall/dss_fall_points.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_presence.c",
+    "path": "radar/dsp/conditioning/dss_fall_presence.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_presence.h",
+    "path": "radar/dsp/conditioning/dss_fall_presence.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_fall.c",
+    "path": "radar/perception/tracking/mss_fall.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_fall.h",
+    "path": "radar/perception/tracking/mss_fall.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_fall_presence.c",
+    "path": "radar/perception/presence/mss_fall_presence.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_fall_presence.h",
+    "path": "radar/perception/presence/mss_fall_presence.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_fall_setup.c",
+    "path": "radar/platform/iwr6843/mss/mss_fall_setup.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_fall_setup.h",
+    "path": "radar/platform/iwr6843/mss/mss_fall_setup.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_app.c",
+    "path": "radar/apps/sleep/dss_sleep_app.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_capon.c",
+    "path": "radar/dsp/capon/dss_sleep_capon.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_capon.h",
+    "path": "radar/dsp/capon/dss_sleep_capon.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_cloud.c",
+    "path": "radar/apps/sleep/dss_sleep_cloud.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_cloud.h",
+    "path": "radar/apps/sleep/dss_sleep_cloud.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_pair.h",
+    "path": "radar/apps/sleep/dss_sleep_pair.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_pair.h",
+    "path": "radar/apps/sleep/mss_sleep_pair.h",
+    "scope": "radar"
+  },
+  {
+    "name": "sleep_vital_capture.h",
+    "path": "radar/apps/sleep/sleep_vital_capture.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_filter.c",
+    "path": "radar/dsp/conditioning/dss_sleep_filter.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_filter.h",
+    "path": "radar/dsp/conditioning/dss_sleep_filter.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_fine.c",
+    "path": "radar/dsp/capon/dss_sleep_fine.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_fine.h",
+    "path": "radar/dsp/capon/dss_sleep_fine.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_history.c",
+    "path": "radar/dsp/conditioning/dss_sleep_history.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_history.h",
+    "path": "radar/dsp/conditioning/dss_sleep_history.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_peaks.c",
+    "path": "radar/dsp/vitals/dss_sleep_peaks.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_peaks.h",
+    "path": "radar/dsp/vitals/dss_sleep_peaks.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_phase.c",
+    "path": "radar/dsp/vitals/dss_sleep_phase.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_phase.h",
+    "path": "radar/dsp/vitals/dss_sleep_phase.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_points.c",
+    "path": "radar/apps/sleep/dss_sleep_points.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_points.h",
+    "path": "radar/apps/sleep/dss_sleep_points.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_range.c",
+    "path": "radar/dsp/range/dss_sleep_range.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_range.h",
+    "path": "radar/dsp/range/dss_sleep_range.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_rate.c",
+    "path": "radar/dsp/vitals/dss_sleep_rate.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_rate.h",
+    "path": "radar/dsp/vitals/dss_sleep_rate.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_result.c",
+    "path": "radar/platform/iwr6843/common/dss_sleep_result.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_result.h",
+    "path": "radar/platform/iwr6843/common/dss_sleep_result.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_signal.c",
+    "path": "radar/dsp/conditioning/dss_sleep_signal.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_signal.h",
+    "path": "radar/dsp/conditioning/dss_sleep_signal.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_spectrum.c",
+    "path": "radar/dsp/vitals/dss_sleep_spectrum.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_spectrum.h",
+    "path": "radar/dsp/vitals/dss_sleep_spectrum.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_vital_log.c",
+    "path": "radar/dsp/vitals/dss_sleep_vital_log.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_vital_log.h",
+    "path": "radar/dsp/vitals/dss_sleep_vital_log.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_vitals.c",
+    "path": "radar/dsp/vitals/dss_sleep_vitals.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_vitals.h",
+    "path": "radar/dsp/vitals/dss_sleep_vitals.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_waveform.c",
+    "path": "radar/dsp/vitals/dss_sleep_waveform.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_sleep_waveform.h",
+    "path": "radar/dsp/vitals/dss_sleep_waveform.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep.c",
+    "path": "radar/perception/reporting/mss_sleep.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep.h",
+    "path": "radar/perception/reporting/mss_sleep.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_area.c",
+    "path": "radar/perception/zones/mss_sleep_area.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_area.h",
+    "path": "radar/perception/zones/mss_sleep_area.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_classifier.c",
+    "path": "radar/perception/classifiers/mss_sleep_classifier.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_classifier.h",
+    "path": "radar/perception/classifiers/mss_sleep_classifier.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_cloud.c",
+    "path": "radar/perception/tracking/mss_sleep_cloud.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_cloud.h",
+    "path": "radar/perception/tracking/mss_sleep_cloud.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_dpm_config.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_dpm_config.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_dpm_config.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_dpm_config.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_features.c",
+    "path": "radar/perception/classifiers/mss_sleep_features.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_features.h",
+    "path": "radar/perception/classifiers/mss_sleep_features.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_frame.c",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_frame.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_frame.h",
+    "path": "radar/platform/iwr6843/mss/mss_sleep_frame.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_gtrack.c",
+    "path": "radar/perception/tracking/mss_sleep_gtrack.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_gtrack.h",
+    "path": "radar/perception/tracking/mss_sleep_gtrack.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_gtrack_ti.h",
+    "path": "radar/perception/tracking/mss_sleep_gtrack_ti.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_projection.c",
+    "path": "radar/perception/tracking/mss_sleep_projection.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_projection.h",
+    "path": "radar/perception/tracking/mss_sleep_projection.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_scene.c",
+    "path": "radar/perception/zones/mss_sleep_scene.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_scene.h",
+    "path": "radar/perception/zones/mss_sleep_scene.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_tracking.c",
+    "path": "radar/perception/tracking/mss_sleep_tracking.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_sleep_tracking.h",
+    "path": "radar/perception/tracking/mss_sleep_tracking.h",
+    "scope": "radar"
+  },
+  {
+    "name": "sleep_dpm.c",
+    "path": "radar/apps/sleep/sleep_dpm.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_person_asset.c",
+    "path": "radar/perception/classifiers/mss_person_asset.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_person_asset.h",
+    "path": "radar/perception/classifiers/mss_person_asset.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_person_model.S",
+    "path": "radar/perception/classifiers/mss_person_model.S",
+    "scope": "radar"
+  },
+  {
+    "name": "person_detection.c",
+    "path": "radar/perception/classifiers/person_detection.c",
+    "scope": "radar"
+  },
+  {
+    "name": "person_detection.h",
+    "path": "radar/perception/classifiers/person_detection.h",
+    "scope": "radar"
+  },
+  {
+    "name": "posture.c",
+    "path": "radar/perception/classifiers/posture.c",
+    "scope": "radar"
+  },
+  {
+    "name": "posture.h",
+    "path": "radar/perception/classifiers/posture.h",
+    "scope": "radar"
+  },
+  {
+    "name": "posture_model.inc",
+    "path": "radar/perception/classifiers/posture_model.inc",
+    "scope": "radar"
+  },
+  {
+    "name": "host_link.c",
+    "path": "radar/perception/reporting/host_link.c",
+    "scope": "radar"
+  },
+  {
+    "name": "host_link.h",
+    "path": "radar/perception/reporting/host_link.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_app.c",
+    "path": "radar/apps/normal/mss_app.c",
+    "scope": "radar"
+  },
+  {
+    "name": "radar.c",
+    "path": "radar/perception/tracking/radar.c",
+    "scope": "radar"
+  },
+  {
+    "name": "radar.h",
+    "path": "radar/perception/tracking/radar.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_bench.h",
+    "path": "radar/platform/iwr6843/dss/dss_bench.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_bench_ti.cmd",
+    "path": "radar/platform/iwr6843/dss/dss_bench_ti.cmd",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_capture.c",
+    "path": "radar/apps/normal/diagnostics/dss_capture.c",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_capture.h",
+    "path": "radar/apps/normal/diagnostics/dss_capture.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_capture_ti.cmd",
+    "path": "radar/platform/iwr6843/dss/dss_capture_ti.cmd",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_bench.h",
+    "path": "radar/platform/iwr6843/mss/mss_bench.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_capture.c",
+    "path": "radar/apps/normal/diagnostics/mss_capture.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_capture.h",
+    "path": "radar/apps/normal/diagnostics/mss_capture.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_bench.h",
+    "path": "radar/platform/iwr6843/common/radar_bench.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_capture.h",
+    "path": "radar/platform/iwr6843/common/radar_capture.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_capture_store.c",
+    "path": "radar/platform/iwr6843/common/radar_capture_store.c",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_capture_store.h",
+    "path": "radar/platform/iwr6843/common/radar_capture_store.h",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_flight.c",
+    "path": "radar/apps/normal/diagnostics/mss_flight.c",
+    "scope": "radar"
+  },
+  {
+    "name": "mss_flight.h",
+    "path": "radar/apps/normal/diagnostics/mss_flight.h",
+    "scope": "radar"
+  },
+  {
+    "name": "wire_constants.h",
+    "path": "contracts/radar_host/wire_constants.h",
+    "scope": "contract"
+  },
+  {
+    "name": "radar_array.h",
+    "path": "radar/dsp/capon/radar_array.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_fall_profile.h",
+    "path": "radar/dsp/conditioning/dss_fall_profile.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_points_impl.h",
+    "path": "radar/perception/tracking/internal/radar_points_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_estimation_impl.h",
+    "path": "radar/perception/tracking/internal/radar_estimation_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_lifecycle_impl.h",
+    "path": "radar/perception/tracking/internal/radar_lifecycle_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_association_birth_impl.h",
+    "path": "radar/perception/tracking/internal/radar_association_birth_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_pool_retirement_impl.h",
+    "path": "radar/perception/tracking/internal/radar_pool_retirement_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_track_updates_impl.h",
+    "path": "radar/perception/tracking/internal/radar_track_updates_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_projection_impl.h",
+    "path": "radar/perception/tracking/internal/radar_projection_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_frame_impl.h",
+    "path": "radar/perception/tracking/internal/radar_frame_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_zone_updates_impl.h",
+    "path": "radar/perception/tracking/internal/radar_zone_updates_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_points.h",
+    "path": "radar/perception/tracking/radar_points.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_estimation.h",
+    "path": "radar/perception/tracking/radar_estimation.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_tracks.h",
+    "path": "radar/perception/tracking/radar_tracks.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_frame.h",
+    "path": "radar/perception/tracking/radar_frame.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_covariance_impl.h",
+    "path": "radar/dsp/capon/internal/dss_covariance_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_inverse_impl.h",
+    "path": "radar/dsp/capon/internal/dss_inverse_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_spectrum_impl.h",
+    "path": "radar/dsp/capon/internal/dss_spectrum_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "dss_direction_impl.h",
+    "path": "radar/dsp/capon/internal/dss_direction_impl.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_core.h",
+    "path": "contracts/radar_ipc/radar_core.h",
+    "scope": "radar"
+  },
+  {
+    "name": "sleep_dpm_wire.h",
+    "path": "contracts/radar_ipc/sleep_dpm_wire.h",
+    "scope": "radar"
+  },
+  {
+    "name": "radar_sleep_result.h",
+    "path": "contracts/radar_ipc/radar_sleep_result.h",
+    "scope": "radar"
+  },
+  {
+    "name": "normal_attributes.h",
+    "path": "contracts/radar_host/normal_attributes.h",
+    "scope": "radar"
+  },
+  {
+    "name": "release_format.h",
+    "path": "loader/core/release_format.h",
+    "scope": "loader"
+  },
+  {
+    "name": "radar_capture_events.h",
+    "path": "radar/platform/iwr6843/common/radar_capture_events.h",
+    "scope": "radar"
+  }
+]

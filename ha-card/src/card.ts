@@ -1,3 +1,5 @@
+import { MaskDraft } from "./mask-draft.ts";
+import { renderTargetPanel } from "./target-panel.ts";
 import {
   translate,
   resolveLanguage,
@@ -10,7 +12,6 @@ import {
   decodeMask,
   paintRectangle,
   targetToGrid,
-  decodeTargetMetadata,
   SPECIAL_MAPS,
   SCALAR_CONTROLS,
   ZONE_TYPE_CODES,
@@ -48,9 +49,7 @@ export class Fp2LocalCard extends LitElement {
   private tab = "map";
   private selected = 1;
   private layer = "zone";
-  private draft: string | null = null;
-  private history: string[] = [];
-  private future: string[] = [];
+  private readonly edit = new MaskDraft();
   private tool = "rectangle";
   private start: Cell | null = null;
   private base = "";
@@ -118,7 +117,7 @@ export class Fp2LocalCard extends LitElement {
       : this.state?.specialMaps[Number(this.layer)]?.mask || EMPTY;
   }
   private choose(id: number) {
-    if (this.draft !== null && !confirm(this.t("Discard the unsaved draft?")))
+    if (this.edit.value !== null && !confirm(this.t("Discard the unsaved draft?")))
       return;
     this.cancel();
     this.selected = id;
@@ -126,29 +125,20 @@ export class Fp2LocalCard extends LitElement {
     this.requestUpdate();
   }
   private cancel() {
-    this.draft = null;
-    this.history = [];
-    this.future = [];
+    this.edit.cancel();
     this.deleting = false;
     this.requestUpdate();
   }
   private changeMask(mask: string) {
-    if (mask === (this.draft ?? this.mask())) return;
-    this.history.push(this.draft ?? this.mask());
-    this.future = [];
-    this.draft = mask;
+    if (!this.edit.change(mask, this.mask())) return;
     this.requestUpdate();
   }
   private undo() {
-    if (!this.history.length) return;
-    this.future.push(this.draft ?? this.mask());
-    this.draft = this.history.pop()!;
+    if (!this.edit.undo(this.mask())) return;
     this.requestUpdate();
   }
   private redo() {
-    if (!this.future.length) return;
-    this.history.push(this.draft ?? this.mask());
-    this.draft = this.future.pop()!;
+    if (!this.edit.redo(this.mask())) return;
     this.requestUpdate();
   }
   private point(e: PointerEvent): Cell | null {
@@ -166,15 +156,14 @@ export class Fp2LocalCard extends LitElement {
       : null;
   }
   private down(e: PointerEvent) {
-    if (this.draft === null) return;
+    if (this.edit.value === null) return;
     const p = this.point(e);
     if (!p) return;
     e.preventDefault();
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     this.start = p;
-    this.base = this.draft;
-    this.history.push(this.draft);
-    this.future = [];
+    this.base = this.edit.value;
+    this.edit.checkpoint(this.edit.value);
     this.paint(p);
   }
   private move(e: PointerEvent) {
@@ -184,8 +173,8 @@ export class Fp2LocalCard extends LitElement {
     }
   }
   private paint(p: Cell) {
-    this.draft = paintRectangle(
-      this.tool === "rectangle" ? this.base : this.draft!,
+    this.edit.value = paintRectangle(
+      this.tool === "rectangle" ? this.base : this.edit.value!,
       this.tool === "rectangle" ? this.start! : p,
       p,
       this.tool !== "erase",
@@ -196,7 +185,7 @@ export class Fp2LocalCard extends LitElement {
     this.start = null;
   }
   private async apply() {
-    const mask = this.draft;
+    const mask = this.edit.value;
     if (mask === null || !this.client) return;
     await this.run(async () => {
       if (this.layer === "zone")
@@ -223,8 +212,8 @@ export class Fp2LocalCard extends LitElement {
   }
   private renderMap() {
     const s = this.state!;
-    const editable = this.draft !== null;
-    const mapMask = this.draft ?? this.mask();
+    const editable = this.edit.value !== null;
+    const mapMask = this.edit.value ?? this.mask();
     const live =
       s.deviceFresh &&
       s.room === "on" &&
@@ -303,7 +292,7 @@ export class Fp2LocalCard extends LitElement {
           live
             ? s.targets!.items.map((t) => {
                 const p = targetToGrid(t);
-                return svg`<circle cx=${p.column} cy=${p.row} r=".23" fill="#04b9c1" stroke="#fff" stroke-width=".06"/><text x=${p.column + 0.3} y=${p.row + 0.12} font-size=".34" fill="var(--primary-text-color)" font-weight="700">T${t.id}</text>`;
+                return svg`<circle cx=${p.column} cy=${p.row} r=".23" fill="#04b9c1" stroke="#fff" stroke-width=".06"/><text x=${p.column + 0.3} y=${p.row + 0.12} font-size=".34" fill="var(--primary-text-color)" font-weight="700">T${t.slot}</text>`;
               })
             : nothing
         }
@@ -321,93 +310,7 @@ export class Fp2LocalCard extends LitElement {
     </div>`;
   }
   private targetMetadata() {
-    const s = this.state!,
-      report = s.targets;
-    const elapsed = report ? Date.now() - report.receivedAt : Infinity;
-    const fresh =
-      !!report &&
-      elapsed >= 0 &&
-      elapsed < 5000 &&
-      s.deviceFresh &&
-      s.room === "on" &&
-      s.traffic === "on";
-    return html`<section class="section target-panel">
-      <div class="row">
-        <h3>${this.t("Target data")}</h3>
-        <span class="pill ${fresh ? "live" : "warning"}"
-          >${fresh ? this.t("Live report") : this.t("No fresh targets")}</span
-        >
-      </div>
-      <p class="tiny">
-        ${this.t("Report: {report}.", { report: report ? this.t("{seconds} s ago · sequence {sequence}", { seconds: Math.max(0, Math.floor(elapsed / 1000)), sequence: report.sequence }) : this.t("not received yet") })}
-      </p>
-      ${
-        fresh
-          ? html`<div class="target-cards">
-                ${report!.items.map((t) => {
-                  let m;
-                  try {
-                    m = decodeTargetMetadata(t.raw_hex);
-                  } catch {
-                    return html`<p>
-                      ${this.t("T{id}: invalid record", { id: t.slot })}
-                    </p>`;
-                  }
-                  const p = targetToGrid(t);
-                  const fields = [
-                    [this.t("X · cm"), t.x_cm],
-                    [this.t("Y · cm"), t.y_cm],
-                    [this.t("Speed · cm/s"), m.speed_cm_s],
-                    [this.t("SNR · code"), m.snr_raw],
-                    [this.t("Status"), m.status],
-                    [
-                      this.t("Posture"),
-                      m.posture === "sitting"
-                        ? this.t("Sitting")
-                        : m.posture === "standing"
-                          ? this.t("Standing")
-                          : m.posture === "none"
-                            ? this.t("No value")
-                            : this.t("Code {code}", { code: m.posture_code }),
-                    ],
-                    [
-                      this.t("Radar zone"),
-                      m.zone === 0 ? this.t("0 · no match") : m.zone,
-                    ],
-                  ];
-                  return html`<article class="target-card">
-                    <div class="row">
-                      <strong>T${t.slot}</strong
-                      ><span class="pill"
-                        >c${p.column.toFixed(2)} · r${p.row.toFixed(2)}</span
-                      >
-                    </div>
-                    <dl>
-                      ${fields.map(
-                        ([label, value]) =>
-                          html`<div>
-                            <dt>${label}</dt>
-                            <dd>${value}</dd>
-                          </div>`,
-                      )}
-                    </dl>
-                    <details>
-                      <summary>${this.t("Record · 14 bytes")}</summary>
-                      <code>${t.raw_hex}</code>
-                    </details>
-                  </article>`;
-                })}
-              </div>
-              ${report!.items.length === 0 ? html`<p>${this.t("The device reported no targets.")}</p>` : nothing}`
-          : html`<p>
-              ${!report ? this.t("Waiting for an actual radar report.") : !s.deviceFresh ? this.t("Sensor unavailable or data stale.") : s.room === "off" ? this.t("Room clear.") : elapsed >= 5000 ? this.t("The last report is stale.") : this.t("Waiting for fresh targets.")}
-              ${this.t("Values hidden.")}
-            </p>`
-      }
-      <p class="tiny">
-        ${this.t("Slot is the radar's tracker slot 0–9 and is reused between people. X runs across the sensor face (+400 cm is grid column 0), Y is the distance out from the sensor. Speed is a magnitude without direction. SNR is a scaled tracker code, not dB or confidence. Posture comes from the radar's own sitting/standing classifier and needs posture reports on; without them every target reads standing. Zone is the radar's first matching zone, not a geometry check against this page.")}
-      </p>
-    </section>`;
+    return renderTargetPanel(this.state!, this.t.bind(this), Date.now());
   }
   private zoneLabel(id: number, mask: string) {
     const cells = decodeMask(mask).flatMap((v, i) => (v ? [i] : []));
@@ -440,10 +343,10 @@ export class Fp2LocalCard extends LitElement {
           ${this.t("Read")}</button
         ><button
           @click=${() => {
-            this.draft = this.mask();
+            this.edit.value = this.mask();
             this.requestUpdate();
           }}
-          ?disabled=${this.draft !== null || this.state!.busy || !z?.fresh}
+          ?disabled=${this.edit.value !== null || this.state!.busy || !z?.fresh}
         >
           ${z?.active_raw ? this.t("Edit geometry") : this.t("Create zone")}
         </button>
@@ -563,7 +466,7 @@ export class Fp2LocalCard extends LitElement {
       );
   }
   private draftTools() {
-    return this.draft === null
+    return this.edit.value === null
       ? nothing
       : html`<div class="notice draft">
           <strong>${this.t("Local draft")}</strong>
@@ -571,16 +474,16 @@ export class Fp2LocalCard extends LitElement {
             ${this.t("The device is unchanged. “Apply” writes the selected map and verifies it by reading it back. To remove a zone, use “Delete zone”.")}
           </p>
           <div class="tools">
-            <button @click=${this.undo} ?disabled=${!this.history.length}>
+            <button @click=${this.undo} ?disabled=${!this.edit.past.length}>
               ${this.t("↶ Undo")}</button
-            ><button @click=${this.redo} ?disabled=${!this.future.length}>
+            ><button @click=${this.redo} ?disabled=${!this.edit.future.length}>
               ${this.t("↷ Redo")}</button
             ><button @click=${() => this.changeMask(EMPTY)}>
               ${this.t("Clear")}</button
             ><button @click=${this.cancel}>${this.t("Discard")}</button
             ><button
               class="primary"
-              ?disabled=${this.state!.busy || (this.layer === "zone" && !decodeMask(this.draft).some(Boolean))}
+              ?disabled=${this.state!.busy || (this.layer === "zone" && !decodeMask(this.edit.value).some(Boolean))}
               @click=${this.apply}
             >
               ${this.t("Apply")}
@@ -600,7 +503,7 @@ export class Fp2LocalCard extends LitElement {
               class=${this.layer === String(m.attribute) ? "active" : ""}
               @click=${() => {
                 if (
-                  this.draft !== null &&
+                  this.edit.value !== null &&
                   !confirm(this.t("Discard the draft?"))
                 )
                   return;
@@ -719,7 +622,7 @@ export class Fp2LocalCard extends LitElement {
                   @click=${() => {
                     this.cancel();
                     this.layer = String(0x107);
-                    this.draft = this.state!.autoEdgeCandidate;
+                    this.edit.value = this.state!.autoEdgeCandidate;
                     this.tab = "map";
                     this.requestUpdate();
                   }}
@@ -754,7 +657,7 @@ export class Fp2LocalCard extends LitElement {
           <span class="tiny"
             >${s.cacheSavedAt ? this.t("Map saved in HA · {date}", { date: this.date(s.cacheSavedAt) }) : this.t("Map not saved yet")}</span
           ><button
-            ?disabled=${s.busy || this.draft !== null}
+            ?disabled=${s.busy || this.edit.value !== null}
             @click=${() => this.run(() => this.client!.refreshAll())}
           >
             ${this.t("Refresh from radar")}
@@ -812,18 +715,18 @@ export class Fp2LocalCard extends LitElement {
                                 if (!this.state?.specialMaps[attribute]?.fresh)
                                   await this.run(() => this.client!.readSpecialMap(attribute));
                                 if (this.state?.specialMaps[attribute]?.fresh) {
-                                  this.draft = this.mask();
+                                  this.edit.value = this.mask();
                                   this.requestUpdate();
                                 }
                               }}
-                              ?disabled=${this.draft !== null || s.busy}
+                              ?disabled=${this.edit.value !== null || s.busy}
                               title=${s.specialMaps[Number(this.layer)]?.fresh ? "" : this.t("Reads the map from the radar first")}
                             >
                               ${this.t("Edit map")}</button
                             ><button
                               @click=${() => {
                                 if (
-                                  this.draft !== null &&
+                                  this.edit.value !== null &&
                                   !confirm(this.t("Discard the draft?"))
                                 )
                                   return;
