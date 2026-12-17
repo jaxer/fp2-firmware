@@ -224,6 +224,9 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional("orientation_native_i2c", default=False): cv.boolean,
             cv.Optional("orientation_i2c_id"): cv.use_id(i2c.I2CBus),
             cv.Optional("light_i2c_id"): cv.use_id(i2c.I2CBus),
+            cv.Optional("prelight_zones"): text_sensor.text_sensor_schema(),
+            cv.Optional("approaching_zones"): text_sensor.text_sensor_schema(),
+            cv.Optional("leaving_zones"): text_sensor.text_sensor_schema(),
             cv.Optional("target_count"): sensor.sensor_schema(accuracy_decimals=0),
             cv.Optional("measured_tilt"): sensor.sensor_schema(
                 accuracy_decimals=0,
@@ -475,13 +478,18 @@ async def to_code(config):
     if "presence" in config:
         entity = await binary_sensor.new_binary_sensor(config["presence"])
         cg.add(var.set_presence(entity))
-    for key in ("learning_status", "auto_edge_candidate", "radar_configuration"):
+    for key in (
+        "learning_status",
+        "auto_edge_candidate",
+        "radar_configuration",
+        "configuration_status",
+        "prelight_zones",
+        "approaching_zones",
+        "leaving_zones",
+    ):
         if key in config:
             entity = await text_sensor.new_text_sensor(config[key])
             cg.add(getattr(var, f"set_{key}")(entity))
-    if "configuration_status" in config:
-        entity = await text_sensor.new_text_sensor(config["configuration_status"])
-        cg.add(var.set_configuration_status(entity))
     for zone in config["native_zones"]:
         entity = await binary_sensor.new_binary_sensor(zone)
         cg.add(var.add_native_zone(zone["zone_id"], entity))

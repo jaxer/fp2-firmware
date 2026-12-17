@@ -7,6 +7,12 @@ fp2:
   enable_target_events: true
   # Read-only bootstrap requires this device's already-installed pinned monitor.
   enable_native_snapshot: true
+  prelight_zones:
+    name: Prelight zones
+  approaching_zones:
+    name: Approaching zones
+  leaving_zones:
+    name: Leaving zones
   target_count:
     name: Radar target count
   measured_tilt:

@@ -89,12 +89,23 @@ filter.
 | 0 | `slot` | Tracker slot 0–9; reused between people, not a person ID |
 | 1–2 | `x_cm` | Signed big-endian cm across the sensor face; +400 is grid column 0 |
 | 3–4 | `y_cm` | Signed big-endian cm out from the sensor |
-| 5–6 | `z_raw` | Zero |
-| 7–8 | `speed_cm_s` | Planar speed magnitude, cm/s |
+| 5–6 | `vx_cm_s` | Signed big-endian velocity along X in cm/s |
+| 7–8 | `vy_cm_s` | Signed big-endian velocity along Y in cm/s |
 | 9–10 | `snr_raw` | Internal SNR statistic; not dB |
 | 11 | `status` | 0 normal; nonzero affects zone eligibility |
 | 12 | `posture` | 1 sitting, 2 standing or walking, 255 when status is nonzero |
 | 13 | `zone` | First matching zone ID at that position, 0 for none. Not the same as zone occupancy (`0142`) |
+
+**Breaking change in radar 1002.** Bytes 5–8 previously carried zero and unsigned
+speed. The record length is unchanged. Use the radar, ESP32 and card together
+from 0.4.0. Mixing versions can show a false direction. Sleep reports leave
+both components zero.
+
+In normal mode with target reports enabled, a status-zero track moving at
+least 0.30 m/s causes a snapshot of all tracks each pass (nominally 10 Hz).
+When motion stops, the radar sends one more snapshot if tracks remain.
+At other times it reports every five passes and whenever the target count changes. A missing frame
+does not establish vacancy.
 
 ### Zone grid and types
 

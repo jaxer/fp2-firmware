@@ -17,6 +17,8 @@ export const russian = {
   Unoccupied: "Свободно",
   Unknown: "Неизвестно",
   Draft: "Черновик",
+  "Approaching": "Приближение",
+  "Leaving": "Выход",
   "Presence map": "Карта присутствия",
   Rectangle: "Прямоугольник",
   Brush: "Кисть",
@@ -37,6 +39,8 @@ export const russian = {
   "not received yet": "ещё не получен",
   "X · cm": "X · см",
   "Y · cm": "Y · см",
+  "Vx · cm/s": "Vx · см/с",
+  "Vy · cm/s": "Vy · см/с",
   "Speed · cm/s": "Скорость · см/с",
   "SNR · code": "SNR · код",
   Status: "Статус",
@@ -55,8 +59,8 @@ export const russian = {
   "The last report is stale.": "Последний отчёт устарел.",
   "Waiting for fresh targets.": "Ожидаем свежие цели.",
   "Values hidden.": "Значения скрыты.",
-  "Slot is the radar's tracker slot 0–9 and is reused between people. X runs across the sensor face (+400 cm is grid column 0), Y is the distance out from the sensor. Speed is a magnitude without direction. SNR is a scaled tracker code, not dB or confidence. Posture comes from the radar's own sitting/standing classifier and needs posture reports on; without them every target reads standing. Zone is the radar's first matching zone, not a geometry check against this page.":
-    "Слот — номер слота трекера радара 0–9, он переходит от человека к человеку. X идёт вдоль лицевой стороны датчика (+400 см — столбец сетки 0), Y — расстояние от датчика. Скорость — величина без направления. SNR — масштабированный код трекера, не дБ и не уверенность. Поза приходит от собственного классификатора радара «сидит/стоит» и требует включённых отчётов о позе; без них каждая цель «стоит». Область — первое совпадение зоны радара, не проверка геометрии этой страницы.",
+  "The radar reuses slots 0–9. X runs across the sensor face and Y measures distance from it. Vx and Vy show velocity along each axis. The arrow projects one second of travel. SNR is a raw tracker value. With posture reports off, all targets appear standing. Zone shows the first match on the radar.":
+    "Радар повторно использует слоты 0–9. X — положение вдоль лицевой панели, Y — расстояние от датчика. Vx и Vy — скорости по этим осям. Стрелка показывает путь за секунду. SNR — внутреннее значение трекера. Если отчёты о позе отключены, все цели показаны стоящими. Зона — первое совпадение на радаре.",
   "Read from radar": "Прочитано с радара",
   "Saved observation": "Сохранённое наблюдение",
   "Read the configuration first or create a zone on the map.":

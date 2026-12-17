@@ -1,3 +1,5 @@
+import { liveTargets } from "./live-targets.ts";
+import { targetMarkers, forecastOverlay, forecastSummary } from "./motion.ts";
 import {
   translate,
   resolveLanguage,
@@ -6,7 +8,7 @@ import {
 } from "./localize.ts";
 import { LitElement, html, svg, nothing, css } from "lit";
 import { Fp2Client } from "./client.ts";
-import { decodeMask, sensorColumn, targetToGrid } from "./protocol.ts";
+import { decodeMask, sensorColumn } from "./protocol.ts";
 import type { CardConfig, HomeAssistant, PanelState } from "./types.ts";
 export class Fp2GlanceCard extends LitElement {
   private t(key: string, values: MessageValues = {}) {
@@ -175,12 +177,7 @@ export class Fp2GlanceCard extends LitElement {
         >${this.t("Connecting…")}</ha-card
       >`;
     const zones = Object.values(s.zones).filter((z) => z.active_raw !== 0);
-    const live =
-      s.deviceFresh &&
-      s.room === "on" &&
-      s.targets &&
-      Date.now() - s.targets.receivedAt >= 0 &&
-      Date.now() - s.targets.receivedAt < 5000;
+    const { live, motion } = liveTargets(s, Date.now());
     const occupied = zones.filter(
       (z) => s.deviceFresh && s.occupancy[z.id] === "on",
     );
@@ -196,7 +193,7 @@ export class Fp2GlanceCard extends LitElement {
       </p>
       <div class="summary">
         <span class="pill"
-          >${live ? this.t("Targets: {count}", { count: s.targets!.count }) : s.deviceFresh && s.room === "off" ? this.t("No presence") : this.t("Targets: waiting for a report")}</span
+          >${live ? this.t("Targets: {count}", { count: live.count }) : s.deviceFresh && s.room === "off" ? this.t("No presence") : this.t("Targets: waiting for a report")}</span
         ><span class="pill"
           >${this.t("{occupied} / {total} zones occupied", { occupied: s.deviceFresh ? occupied.length : "—", total: zones.length })}</span
         ><span class="pill"
@@ -218,14 +215,10 @@ export class Fp2GlanceCard extends LitElement {
         })}${Array.from({ length: 17 }, (_, i) => svg`<path d=${`M${i} 0V20`} stroke="var(--divider-color)" stroke-width=".025"/>`)}${Array.from({ length: 21 }, (_, i) => svg`<path d=${`M0 ${i}H16`} stroke="var(--divider-color)" stroke-width=".025"/>`)}
         <path d=${`M${sensorColumn(s.scalars[0x170]?.wire) - 0.3} -.5H${sensorColumn(s.scalars[0x170]?.wire) + 0.3}L${sensorColumn(s.scalars[0x170]?.wire)} 0Z`} fill="var(--primary-text-color)" />
         ${
-          live
-            ? s.targets!.items.map((t) => {
-                const p = targetToGrid(t);
-                return svg`<g class="target" data-target-id=${t.slot}><circle cx=${p.column} cy=${p.row} r=".25" fill="#04b9c1" stroke="#fff" stroke-width=".06"/><text x=${p.column + 0.32} y=${p.row + 0.12} font-size=".4" font-weight="700" fill="var(--primary-text-color)">T${t.slot}</text></g>`;
-              })
-            : nothing
-        }</svg
+          forecastOverlay(s, motion)
+        }${targetMarkers(live, !!motion)}</svg
       >${!zones.length ? html`<p>${s.cacheError || this.t("Open settings and save the configuration from the radar.")}</p>` : nothing}
+      ${forecastSummary(s, motion, this.t("Approaching"), this.t("Leaving"))}
       <div class="zones">
         ${zones.map((z) => html`<span class="zone ${!s.deviceFresh ? "unknown" : s.occupancy[z.id] === "on" ? "occupied" : ""}" style=${`--zone-color:${this.color(z.id)}`} title=${`${s.zoneNames[z.id]} · ${!s.deviceFresh ? this.t("unknown") : s.occupancy[z.id] === "on" ? this.t("presence") : s.occupancy[z.id] === "off" ? this.t("clear") : this.t("unknown")}`}>${s.zoneNames[z.id]} ${!s.deviceFresh ? "?" : s.occupancy[z.id] === "on" ? "●" : s.occupancy[z.id] === "off" ? "○" : "?"}</span>`)}
       </div>

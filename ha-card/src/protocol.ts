@@ -176,6 +176,13 @@ export function encodeMask(
       .padStart(2, "0"),
   ).join("");
 }
+/** Forecast events use decimal zone IDs, 1 through 30, or "none". */
+export function decodeZoneList(value: unknown): number[] {
+  if (typeof value !== "string" || value === "none") return [];
+  const ids = value.split(",");
+  return ids.every((id) => /^(?:[1-9]|[12]\d|30)$/.test(id)) ? ids.map(Number) : [];
+}
+
 export function targetToGrid(
   target: Pick<RadarTarget, "x_cm" | "y_cm">,
 ) {
@@ -204,6 +211,8 @@ export function paintRectangle(
       bits[r * 16 + c] = value;
   return encodeMask(bits);
 }
+const signed = (n: number) => (n > 32767 ? n - 65536 : n);
+
 export function decodeTargets(
   payload: string,
   language: Language = "en",
@@ -221,7 +230,6 @@ export function decodeTargets(
     bytes.length !== 6 + bytes[5] * 14
   )
     throw new Error(translate("Malformed target report", language));
-  const signed = (n: number) => (n > 32767 ? n - 65536 : n);
   return Array.from({ length: bytes[5] }, (_, i) => {
     const p = 6 + i * 14;
     return {
@@ -254,9 +262,11 @@ export function decodeTargetMetadata(
     throw new Error(translate("Expected 14-byte target record", language));
   const b = Uint8Array.from(rawHex.match(/../g)!, (h) => parseInt(h, 16));
   const u16 = (offset: number) => (b[offset] << 8) | b[offset + 1];
+  const vx_cm_s = signed(u16(5)), vy_cm_s = signed(u16(7));
   return {
-    z_raw: u16(5),
-    speed_cm_s: u16(7),
+    vx_cm_s,
+    vy_cm_s,
+    speed_cm_s: Math.floor(Math.hypot(vx_cm_s, vy_cm_s)),
     snr_raw: u16(9),
     status: b[11],
     posture_code: b[12],

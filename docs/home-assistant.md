@@ -17,8 +17,48 @@ Entity IDs assume node `fp2`; a unit named `fp2-2` gives `fp2_2`, the default `f
   software version against the firmware embedded in the ESP32 image; Install writes it to the radar
   ([radar.md](radar.md#update-over-wi-fi)). `sensor.fp2_radar_firmware_state` shows the outcome.
 - Live targets arrive as the event `esphome.fp2_targets` (`node`, `source`, `sequence`, `count`,
-  `payload_hex`), not as entities. The integration option "allow the device to perform Home Assistant
+  `payload_hex`, `approaching`, `leaving`). The integration option "allow the device to perform Home Assistant
   actions" must be on.
+
+### Motion and predicted zones
+
+Use the 0.4.0 cards and ESP32 firmware with radar firmware 1002. Earlier
+radar versions use a different [target format](protocol.md#target-record-0117)
+and can give misleading directions.
+
+The arrow shows where a target would be in **one second** at its current
+velocity. The target panel shows the signed X and Y components in cm/s.
+The ESP32 looks **two seconds** ahead for possible arrivals. A zone can
+turn green before the arrow reaches it.
+
+| Text sensor | Map | Meaning |
+| --- | --- | --- |
+| `sensor.fp2_approaching_zones` | Solid green | A target could enter the zone within two seconds. |
+| `sensor.fp2_leaving_zones` | Dashed amber | A target is heading out and no other target appears to be staying or arriving. |
+| `sensor.fp2_prelight_zones` | — | A temporary request to switch on lights. Each zone expires 1.5 seconds after its last request. |
+
+Each sensor reports comma-separated zone numbers or `none`. For example,
+use `{{ '3' in states('sensor.fp2_prelight_zones').split(',') }}` to match
+zone 3 without matching zone 13. The target event carries the first two
+lists as `approaching` and `leaving`.
+
+**Arrivals.** Starting with the first normal report at 30 cm/s or faster,
+the ESP32 samples the path every 100 ms along the center and both edges.
+The edges spread to 30 cm on each side. Any new zone the path crosses
+counts, including shared cells. Several zones can light up at once.
+A turn from a shared cell toward the unshared part of a zone can request
+light even if the target is already inside that zone.
+
+**Departures.** The direct path must be outside the zone at both 0.8 and
+1 second. Two consecutive reports from the same tracker slot must agree
+within 250 ms. Both maps hide arrows and forecasts after 500 ms without a
+fresh report. Changing the zone geometry clears pending requests.
+
+**Lighting.** Use the prelight list to switch on a light early. If the
+request expires before anyone arrives, release that temporary light.
+Once occupied, let the native presence sensor and the usual off delay
+control the light. A departure forecast alone cannot establish vacancy.
+The firmware leaves switching to Home Assistant.
 
 ## Actions
 

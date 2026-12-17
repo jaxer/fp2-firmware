@@ -446,3 +446,23 @@ test("a changed installation angle is saved to the cache so status cards follow 
     client.dispose();
   }
 });
+
+test("motion events carry independent zone lists and clear on the next frame", () => {
+  const f = fixture();
+  const client = new Fp2Client({read_only: true}, () => {});
+  try {
+    client.attach(f.hass);
+    const report = (approaching: string, leaving: string) => f.event({
+      data: { node: "fp2", source: "radar_uart", count: "1",
+        payload_hex: "011706000f010100640190ff6a004b0000000202", approaching, leaving },
+    });
+    report("3,30", "2");
+    assert.deepEqual(client.state.targets?.approaching, [3,30]);
+    assert.deepEqual(client.state.targets?.leaving, [2]);
+    report("none", "0,31");
+    assert.deepEqual(client.state.targets?.approaching, []);
+    assert.deepEqual(client.state.targets?.leaving, []);
+  } finally {
+    client.dispose();
+  }
+});

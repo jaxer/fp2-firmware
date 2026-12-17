@@ -14,16 +14,47 @@ namespace esphome::fp2 {
 static const char *const TAG = "fp2";
 static constexpr uint32_t TRAFFIC_TIMEOUT_MS = 30000;
 
+static std::string zone_ids(uint32_t bits) {
+  std::string ids;
+  for (unsigned id = 1; bits; ++id, bits >>= 1) {
+    if (!(bits & 1)) continue;
+    if (!ids.empty()) ids += ',';
+    ids += std::to_string(id);
+  }
+  return ids.empty() ? "none" : ids;
+}
+
+void FP2Component::sync_prelight_(uint32_t now) {
+  if (!prelight_) return;
+  const uint32_t zones = forecast_.prelight(now);
+  if (!prelight_->has_state() || zones != published_prelight_) {
+    published_prelight_ = zones;
+    prelight_->publish_state(zone_ids(zones));
+  }
+}
+
+void FP2Component::publish_forecast_(const std::string &approaching, const std::string &leaving) {
+  if (approaching_ && (!approaching_->has_state() || approaching_->state != approaching))
+    approaching_->publish_state(approaching);
+  if (leaving_ && (!leaving_->has_state() || leaving_->state != leaving))
+    leaving_->publish_state(leaving);
+  forecast_active_ = approaching != "none" || leaving != "none";
+}
+
 void FP2Component::publish_targets_(const ::fp2_wire::Frame &frame) {
+  const auto prediction = forecast_.update(targets(), last_tracking_at_);
+  const auto approaching = zone_ids(prediction.approaching);
+  const auto leaving = zone_ids(prediction.leaving);
+  publish_forecast_(approaching, leaving);
 #ifdef USE_FP2_TARGET_EVENTS
   if (!this->enable_target_events_ || !this->enable_target_reports_) return;
-  // Called only when the shared strict decoder accepted this actual0117 frame.
-  // Preserve its entire typed payload, including all raw14-byte records andN0.
+  // Forward the complete 0117 payload, including empty snapshots.
   std::string encoded(frame.payload.size() * 2, '\0');
   ::fp2_wire::encode_hex(frame.payload.data(), frame.payload.size(), encoded.data());
   ++this->target_event_attempts_;
   this->fire_homeassistant_event("esphome.fp2_targets", {
       {"node", std::string(App.get_name().c_str())}, {"source", "radar_uart"},
+      {"approaching", approaching}, {"leaving", leaving},
       {"sequence", std::to_string(frame.sequence)}, {"payload_hex", encoded},
       {"count", std::to_string(this->target_zones_.latest_snapshot().targets.size())}});
 #else

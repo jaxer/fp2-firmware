@@ -65,7 +65,8 @@ test("target metadata names the 0117 fields", () => {
   for (const key of ["first_event", "last_event"]) {
     const raw = receipt[key].decoded_targets[0].raw_hex;
     assert.deepEqual(decodeTargetMetadata(raw), {
-      z_raw: 0,
+      vx_cm_s: 0,
+      vy_cm_s: 0,
       speed_cm_s: 0,
       snr_raw: 0,
       status: 0,
@@ -83,9 +84,10 @@ test("target metadata names the 0117 fields", () => {
 });
 
 test("target metadata u16 words are big endian and byte fields stay separate", () => {
-  assert.deepEqual(decodeTargetMetadata("0000000000010203040506070809"), {
-    z_raw: 0x0102,
-    speed_cm_s: 0x0304,
+  assert.deepEqual(decodeTargetMetadata("0000000000ff9c004b0506070809"), {
+    vx_cm_s: -100,
+    vy_cm_s: 75,
+    speed_cm_s: 125,
     snr_raw: 0x0506,
     status: 7,
     posture_code: 8,

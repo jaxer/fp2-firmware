@@ -141,6 +141,7 @@ typedef struct {
     uint8_t fall_previous_zone;
     bool fall_target_present;
     Fp2RadarReportClock report_clock;
+    bool sent_motion;
     uint8_t receive[FP2_WIRE_MAX_FRAME];
     Fp2RadarHostReportBuffer *deferred_reports;
     void (*learn_background)(void *context);

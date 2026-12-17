@@ -94,6 +94,8 @@ export interface PanelState {
     sequence: string | number;
     count: number;
     items: RadarTarget[];
+    approaching: number[];
+    leaving: number[];
   } | null;
   learningStatus: string;
   autoEdgeCandidate: string | null;

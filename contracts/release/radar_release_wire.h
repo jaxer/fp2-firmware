@@ -15,7 +15,7 @@ enum {
     FP2_RELEASE_PAYLOAD = 19,
     FP2_RELEASE_MAX_GENERATION = 2048,
     // Software version (attribute 0x0102) reported by all three applications as a WORD.
-    FP2_RADAR_FIRMWARE_VERSION = 1001,
+    FP2_RADAR_FIRMWARE_VERSION = 1002,
 };
 
 typedef struct {

@@ -23,13 +23,13 @@ void boundary_tests(Frame original) {
   assert(m.snapshot_known()&&m.latest_snapshot().targets.size()==1);
   assert(m.latest_snapshot().targets[0].x_cm==100);
   {
-    // Named fields: slot 3, speed 0x0102, SNR 0x0304, posture sitting, zone 7.
+    // Named fields: slot 3, velocity (-100, 258) cm/s, SNR 0x0304, posture sitting, zone 7.
     Frame named=f; auto &q=named.payload;
-    q[6]=3;q[13]=1;q[14]=2;q[15]=3;q[16]=4;q[18]=1;q[19]=7;
+    q[6]=3;q[11]=0xff;q[12]=0x9c;q[13]=1;q[14]=2;q[15]=3;q[16]=4;q[18]=1;q[19]=7;
     TargetSnapshot s; assert(decode_targets(named,s));
     const auto &t=s.targets[0];
-    assert(t.slot==3&&t.x_cm==100&&t.y_cm==100&&t.z_raw==0);
-    assert(t.speed_cm_s==0x0102&&t.snr_raw==0x0304&&t.status==0);
+    assert(t.slot==3&&t.x_cm==100&&t.y_cm==100&&t.vx_cm_s==-100);
+    assert(t.vy_cm_s==0x0102&&t.snr_raw==0x0304&&t.status==0);
     assert(t.posture==uint8_t(Posture::SITTING)&&t.zone==7);
     assert(std::string(posture_name(1))=="sitting");
     assert(std::string(posture_name(2))=="standing");

@@ -17,6 +17,7 @@
 #include "sleep_vitals.h"
 #endif
 #include "target_zones.h"
+#include "zone_forecast.h"
 #include "orientation_sensor.h"
 #include "light_sensor.h"
 #include "learning.h"
@@ -101,6 +102,9 @@ class FP2Component : public Component, protected uart::UARTDevice
   std::string configuration_status() const { return this->configuration_status_sensor_ == nullptr ? "unknown" : this->configuration_status_sensor_->state; }
   std::string learning_status() const { return this->learning_status_sensor_ == nullptr ? "unknown" : this->learning_status_sensor_->state; }
   std::string edge_candidate() const { return this->auto_edge_candidate_sensor_ == nullptr ? "unknown" : this->auto_edge_candidate_sensor_->state; }
+  void set_prelight_zones(text_sensor::TextSensor *value) { this->prelight_ = value; }
+  void set_approaching_zones(text_sensor::TextSensor *value) { this->approaching_ = value; }
+  void set_leaving_zones(text_sensor::TextSensor *value) { this->leaving_ = value; }
   void set_target_count(sensor::Sensor *value) { this->target_count_sensor_ = value; }
   void set_measured_tilt(sensor::Sensor *value) { this->measured_tilt_sensor_ = value; }
   void set_mounting_direction(sensor::Sensor *value) { this->mounting_direction_sensor_ = value; }
@@ -197,6 +201,8 @@ class FP2Component : public Component, protected uart::UARTDevice
   }
   void read_uart_();
   void publish_diagnostics_(uint32_t now);
+  void publish_forecast_(const std::string &approaching, const std::string &leaving);
+  void sync_prelight_(uint32_t now);
   void publish_targets_(const ::fp2_wire::Frame &frame);
   void set_configuration_state_(ConfigurationState state);
   text_sensor::TextSensor *configuration_status_sensor_{nullptr};
@@ -342,6 +348,11 @@ class FP2Component : public Component, protected uart::UARTDevice
   std::deque<Ack> pending_acks_;
   ::fp2_wire::Occupancy occupancy_;
   ::fp2_wire::TargetZones target_zones_;
+  ::fp2_wire::ZoneForecast forecast_;
+  text_sensor::TextSensor *approaching_{nullptr}, *leaving_{nullptr};
+  text_sensor::TextSensor *prelight_{nullptr};
+  uint32_t published_prelight_{0};
+  bool forecast_active_{false};
   std::array<bool, 30> host_zone_{};
   bool enable_target_reports_{false};
   uint32_t target_event_attempts_{0};

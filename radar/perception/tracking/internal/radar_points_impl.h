@@ -152,13 +152,11 @@ size_t fp2_radar_target_body(uint8_t *body, size_t capacity, const Fp2RadarTrack
         if (scene_mode == 3 && (y & 0x8000u) != 0) {
             y = 0;
         }
-        const float speed_squared = track->vy * track->vy + track->vx * track->vx;
-        const double speed = sqrt((double)speed_squared);
         record[0] = track->id;
         write_be16(record + 1, (uint16_t)truncate_to_i32(track->x * 100.0f));
         write_be16(record + 3, y);
-        write_be16(record + 5, 0);
-        write_be16(record + 7, (uint16_t)truncate_to_i32(speed * 100.0));
+        write_be16(record + 5, (uint16_t)truncate_to_i32(track->vx * 100.0f));
+        write_be16(record + 7, (uint16_t)truncate_to_i32(track->vy * 100.0f));
         write_be16(record + 9, (uint16_t)truncate_to_i32(track->snr_statistic / 196608.0f));
         record[11] = track->status;
         record[12] = track->status == 0 ? track->pose : UINT8_MAX;

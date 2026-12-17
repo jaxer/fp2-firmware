@@ -48,8 +48,8 @@ bool decode_targets(const Frame &frame, TargetSnapshot &output) {
     target.slot = record[0];
     target.x_cm = signed_be16(record + 1);
     target.y_cm = signed_be16(record + 3);
-    target.z_raw = be16(record + 5);
-    target.speed_cm_s = be16(record + 7);
+    target.vx_cm_s = signed_be16(record + 5);
+    target.vy_cm_s = signed_be16(record + 7);
     target.snr_raw = be16(record + 9);
     target.status = record[11];
     target.posture = record[12];

@@ -1080,9 +1080,20 @@ bool fp2_radar_host_tracks(Fp2RadarHostLink *link, const Fp2RadarTrack *tracks, 
     if (!fp2_radar_valid_tracks(tracks, count)) {
         return false;
     }
-    if (fp2_radar_target_report_due(&link->report_clock, link->targets_enabled, (uint16_t)count)) {
+    const bool due = fp2_radar_target_report_due(&link->report_clock, link->targets_enabled, (uint16_t)count);
+    bool moving = false;
+    for (size_t i = 0; i < count && link->targets_enabled; ++i) {
+        const Fp2RadarTrack *t = &tracks[i];
+        if (t->status == 0 && t->vx * t->vx + t->vy * t->vy >= 0.3f * 0.3f) {
+            moving = true;
+            break;
+        }
+    }
+    // Send one last frame on stopping so clients can clear the arrow immediately.
+    if (due || (link->targets_enabled && count && (moving || link->sent_motion))) {
         publish_target_snapshot(link, tracks, count);
     }
+    link->sent_motion = moving;
     if (!fp2_radar_update_zones(&link->occupancy, link->zones, link->zone_count, tracks, count,
                                 link->mount, send_zone_report, link)) {
         return false;

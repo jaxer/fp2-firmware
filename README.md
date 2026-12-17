@@ -9,7 +9,9 @@ network. An independent project, not an Aqara release and not a safety-certified
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jaxer&repository=fp2-firmware&category=plugin)
 
 The cards install from HACS (custom **Dashboard** repository `jaxer/fp2-firmware`). The ESP32
-firmware works with the factory radar firmware; the radar firmware here is optional and reversible.
+firmware works with the factory radar firmware. [Motion arrows and zone forecasts](docs/home-assistant.md#motion-and-predicted-zones)
+require radar firmware 1002 and the matching 0.4.0 ESP32 firmware and cards.
+You can restore the factory radar firmware.
 
 - [Install the ESP32 firmware, back up, recover](docs/install.md)
 - [Wi-Fi, names and settings after install](docs/onboarding.md)

@@ -77,6 +77,12 @@ void FP2Component::finish_readback_(uint32_t now) {
     this->readback_for_all_ = false;
   }
   if (ok) {
+#ifdef USE_FP2_RADAR_FIRMWARE
+    if (this->radar_version_known_ && this->radar_version_ >= 1002 &&
+        this->configuration_state_ != ConfigurationState::QUEUED &&
+        this->configuration_state_ != ConfigurationState::SENT)
+      this->forecast_.configure(this->readback_.data());
+#endif
     // Every answer carries the zone states; it completes the bootstrap too.
     ::fp2_wire::NativeSnapshot states;
     this->readback_.zone_states(states);

@@ -15,8 +15,8 @@ struct Target {
   uint8_t slot{};            // tracker slot 0..9; reused, not a person ID
   int16_t x_cm{};            // across the sensor face; +400 is grid column 0
   int16_t y_cm{};            // distance out from the sensor
-  uint16_t z_raw{};          // always zero in FW1
-  uint16_t speed_cm_s{};     // planar speed magnitude, not a signed velocity
+  int16_t vx_cm_s{};         // signed velocity in the same axes as x_cm, y_cm
+  int16_t vy_cm_s{};
   uint16_t snr_raw{};        // scaled tracker statistic; not dB
   uint8_t status{};          // 0 normal; nonzero feeds the native target filter
   uint8_t posture{};         // see Posture

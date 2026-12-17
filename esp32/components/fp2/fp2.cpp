@@ -6,6 +6,7 @@ static constexpr uint32_t PUBLISH_INTERVAL_MS = 1000;
 
 void FP2Component::setup() {
   this->started_at_ = millis();
+  publish_forecast_("none", "none");
   this->last_publish_at_ = this->started_at_;
   this->last_diagnostics_at_ = this->started_at_;
   this->last_health_at_ = this->started_at_;
@@ -49,6 +50,11 @@ void FP2Component::loop() {
   this->read_uart_();
 
   const uint32_t now = millis();
+  sync_prelight_(now);
+  if (!forecast_.ready() || !targets_known() || now - last_tracking_at_ >= 500) {
+    forecast_.clear_tracks();
+    if (forecast_active_) publish_forecast_("none", "none");
+  }
 #ifdef USE_FP2_SLEEP_VITALS
   this->sleep_.expire(now);
   this->publish_sleep_(now);

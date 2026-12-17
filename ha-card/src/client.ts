@@ -1,3 +1,4 @@
+import { MOTION_TTL_MS } from "./live-targets.ts";
 import { EventSubscription } from "./subscriptions.ts";
 import { decodeReadAll, parseConfiguration, ZONE_PROPERTIES, type ConfigurationResult as Result } from "./configuration.ts";
 import { translate, resolveLanguage, type MessageValues } from "./localize.ts";
@@ -11,6 +12,7 @@ import type {
 import {
   decodeMask,
   decodeTargets,
+  decodeZoneList,
   SCALAR_CONTROLS,
   SPECIAL_MAPS,
 } from "./protocol.ts";
@@ -33,6 +35,7 @@ export class Fp2Client {
   }
 
   private hass?: HomeAssistant;
+  private motionExpiry?: ReturnType<typeof setTimeout>;
   private targetsSubscription: EventSubscription;
   private cacheSubscription: EventSubscription;
   private disposed = false;
@@ -85,7 +88,11 @@ export class Fp2Client {
           sequence: d.sequence,
           count: items.length,
           items,
+          approaching: decodeZoneList(d.approaching),
+          leaving: decodeZoneList(d.leaving),
         };
+        clearTimeout(this.motionExpiry);
+        this.motionExpiry = setTimeout(() => this.emit(), MOTION_TTL_MS);
         this.emit();
       } catch {
         /* Malformed telemetry never replaces the last valid snapshot. */
@@ -250,6 +257,7 @@ export class Fp2Client {
   dispose() {
     this.disposed = true;
     clearInterval(this.timer);
+    clearTimeout(this.motionExpiry);
     this.targetsSubscription.dispose();
     this.cacheSubscription.dispose();
   }

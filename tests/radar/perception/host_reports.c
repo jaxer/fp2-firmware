@@ -1,4 +1,6 @@
 #include "host_link.h"
+#include "normal_attributes.h"
+#include "radar_release_wire.h"
 #include <assert.h>
 #include <string.h>
 typedef struct { size_t count; uint8_t frames[600][15]; } Sink;
@@ -12,7 +14,44 @@ static void temperature(const Sink *sink,size_t index,uint8_t sequence,uint8_t o
     assert(frame[3]==sequence && frame[4]==operation);
     assert(memcmp(frame+8,payload,sizeof(payload))==0);
 }
+static void collect_targets(void *context, const uint8_t *frame, size_t size) {
+    if (size < 10 || frame[8] != 1 || frame[9] != (FP2_ATTR_TARGET_SNAPSHOT & 255)) return;
+    assert(size == 30 && frame[13] == 1);
+    const uint8_t *record = frame + 14;
+    unsigned *count = context;
+    if (*count < 2) {
+        assert(record[5] == 0xff && record[6] == 0x9c); // -100 cm/s
+        assert(record[7] == 0 && record[8] == 75);
+    } else {
+        assert(record[5] == 0 && record[6] == 0 && record[7] == 0 && record[8] == 0);
+    }
+    ++*count;
+}
+
+static void test_motion(void) {
+    static Fp2RadarHostLink link;
+    unsigned count = 0;
+    fp2_radar_host_init(&link, FP2_RADAR_FIRMWARE_VERSION, collect_targets, &count);
+    Fp2RadarTrack track = {.x = 1, .y = 2, .vx = -1, .vy = 0.75f};
+    link.targets_enabled = true;
+    assert(fp2_radar_host_tracks(&link, &track, 1) && count == 1);
+    assert(fp2_radar_host_tracks(&link, &track, 1) && count == 2);
+    track.vx = track.vy = 0;
+    assert(fp2_radar_host_tracks(&link, &track, 1) && count == 3);
+    // Count change on pass 1 reset the regular clock. Pass 6 is next due.
+    for (unsigned pass = 4; pass <= 5; ++pass) {
+        assert(fp2_radar_host_tracks(&link, &track, 1) && count == 3);
+    }
+    assert(fp2_radar_host_tracks(&link, &track, 1) && count == 4);
+    link.targets_enabled = false;
+    track.vx = 1;
+    for (unsigned pass = 0; pass < 6; ++pass) {
+        assert(fp2_radar_host_tracks(&link, &track, 1) && count == 4);
+    }
+}
+
 int main(void) {
+    test_motion();
     Sink sink={0}; Fp2RadarHostReportBuffer reports={0};
     Fp2RadarHostLink host={.write=record,.write_context=&sink,.next_sequence=7,.deferred_reports=&reports};
     fp2_radar_host_temperature(&host,false,0x1234);

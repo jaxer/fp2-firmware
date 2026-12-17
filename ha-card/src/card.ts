@@ -1,3 +1,5 @@
+import { liveTargets } from "./live-targets.ts";
+import { targetMarkers, forecastOverlay, forecastSummary } from "./motion.ts";
 import { MaskDraft } from "./mask-draft.ts";
 import { renderTargetPanel } from "./target-panel.ts";
 import {
@@ -11,7 +13,6 @@ import { Fp2Client } from "./client.ts";
 import {
   decodeMask,
   paintRectangle,
-  targetToGrid,
   SPECIAL_MAPS,
   SCALAR_CONTROLS,
   ZONE_TYPE_CODES,
@@ -214,12 +215,7 @@ export class Fp2LocalCard extends LitElement {
     const s = this.state!;
     const editable = this.edit.value !== null;
     const mapMask = this.edit.value ?? this.mask();
-    const live =
-      s.deviceFresh &&
-      s.room === "on" &&
-      s.traffic === "on" &&
-      s.targets &&
-      Date.now() - s.targets.receivedAt < 5000;
+    const { live, motion } = liveTargets(s, Date.now());
     return html`<div class="mapbox">
       <div class="row">
         <strong
@@ -289,14 +285,10 @@ export class Fp2LocalCard extends LitElement {
           ${this.t("SENSOR · c{column} / r0", { column: this.sensorColumn() })}
         </text>
         ${[0, 4, 8, 12, 16].map((c) => svg`<text x=${c} y="20.55" text-anchor="middle" font-size=".28" fill="var(--secondary-text-color)">c${c}</text>`)}${[0, 5, 10, 15, 20].map((r) => svg`<text x="-.2" y=${r + 0.1} text-anchor="end" font-size=".28" fill="var(--secondary-text-color)">r${r}</text>`)}${
-          live
-            ? s.targets!.items.map((t) => {
-                const p = targetToGrid(t);
-                return svg`<circle cx=${p.column} cy=${p.row} r=".23" fill="#04b9c1" stroke="#fff" stroke-width=".06"/><text x=${p.column + 0.3} y=${p.row + 0.12} font-size=".34" fill="var(--primary-text-color)" font-weight="700">T${t.slot}</text>`;
-              })
-            : nothing
-        }
+          !editable && this.layer === "zone" ? forecastOverlay(s, motion) : nothing
+        }${targetMarkers(live, !!motion)}
       </svg>
+      ${forecastSummary(s, motion, this.t("Approaching"), this.t("Leaving"))}
       <div class="legend">
         <span
           ><i class="dot" style="background:#04b9c1"></i
@@ -305,7 +297,7 @@ export class Fp2LocalCard extends LitElement {
         >${editable ? html`<span>${this.t("Yellow — local draft")}</span>` : nothing}
       </div>
       <p class="tiny">
-        ${live ? this.t("Live targets: {count}", { count: s.targets!.items.length }) : !s.deviceFresh ? this.t("Sensor unavailable or data stale") : s.room === "off" ? this.t("Area clear · waiting for movement") : this.t("No fresh target report")}
+        ${live ? this.t("Live targets: {count}", { count: live.items.length }) : !s.deviceFresh ? this.t("Sensor unavailable or data stale") : s.room === "off" ? this.t("Area clear · waiting for movement") : this.t("No fresh target report")}
       </p>
     </div>`;
   }

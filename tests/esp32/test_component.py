@@ -23,7 +23,7 @@ INCLUDES = [
     "-I" + str(ROOT / "contracts/radar_host"),
     "-I" + str(ROOT / "contracts/release"),
 ]
-ADAPTER_SOURCES = """fp2 fp2_uart fp2_entities fp2_configuration fp2_reset fp2_release fp2_sleep sleep_vitals protocol normal_commands occupancy target_zones targets report_names orientation_sensor light_sensor learning configuration_reader configuration_result native_snapshot radar_trial fp2_readback radar_readback""".split()
+ADAPTER_SOURCES = """fp2 fp2_uart fp2_entities fp2_configuration fp2_reset fp2_release fp2_sleep sleep_vitals protocol normal_commands occupancy target_zones zone_forecast targets report_names orientation_sensor light_sensor learning configuration_reader configuration_result native_snapshot radar_trial fp2_readback radar_readback""".split()
 
 
 def frame(payload):
@@ -62,6 +62,7 @@ def run_harness(directory, harness, sources=(), flags=(), stdin=b""):
 SETTINGS_SOURCES = ["../fp2_onboarding/settings_store", "../fp2_onboarding/settings_migration"]
 
 HARNESSES = {
+    "zone_forecast": dict(sources=["zone_forecast"]),
     "settings_store": dict(sources=SETTINGS_SOURCES, expect="checks passed"),
     "orientation": dict(sources=["orientation"]),
     "normal_commands": dict(sources=["normal_commands", "protocol"]),

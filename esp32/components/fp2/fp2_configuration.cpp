@@ -215,6 +215,7 @@ void FP2Component::log_native_snapshot_() {
 }
 
 void FP2Component::restart_native_snapshot_(uint32_t now) {
+  this->forecast_.invalidate();
   this->native_snapshot_reader_.invalidate(now);
   this->native_snapshot_active_ = false;
   this->native_snapshot_restart_ = true;

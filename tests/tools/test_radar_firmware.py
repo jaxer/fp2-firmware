@@ -61,7 +61,7 @@ def test_round_trip_and_dedup():
 
 
 def test_version_comes_from_contract_header():
-    assert fw.firmware_version() == 1001
+    assert fw.firmware_version() == 1002
 
 
 def test_crc_failure():
