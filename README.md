@@ -2,9 +2,17 @@
 
 Local firmware for the **Aqara FP2** presence sensor: ESPHome on the ESP32, an open radar stack for
 the TI IWR6843AOP, and Home Assistant cards for zones and live targets. Everything stays on the local
-network. An independent project, not an Aqara release and not a safety-certified detector.
+network.
 
-<img src="docs/images/glance.png" width="360" alt="FP2 zone and live-target card">
+This project is vibe-coded and used primarily for research. It’s completely independent of Aqara.
+It comes with no warranties or certifications of any kind. Use it at your own risk.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/glance.png">
+    <img src="docs/images/glance.webp" width="420" alt="FP2 Glance card demo with two moving targets. Arrows show motion, green outlines predict arrivals and dashed amber outlines predict departures.">
+  </picture>
+</p>
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jaxer&repository=fp2-firmware&category=plugin)
 
